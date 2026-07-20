@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lens Lab — TGE 1150</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1B2A4A;--orange:#E87722;--pp:#3B82F6;--int:#F59E0B;--ct:#EF4444;--pm:#8B5CF6;--bg:#0F1824;--surface:#1a2537;--border:#2a3a52;--text:#e8edf5;--muted:#8899b0;--green:#22c55e;--red:#ef4444}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.header{background:var(--navy);border-bottom:3px solid var(--orange);padding:1rem 2rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100}
+.header-glasses{font-size:1.8rem;transition:filter 0.4s}
+.header-text h1{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;color:#fff}
+.header-text p{font-size:0.75rem;color:var(--orange);font-weight:500;text-transform:uppercase;letter-spacing:0.08em}
+.page-indicator{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:0.82rem;color:var(--muted)}
+.steps-bar{background:var(--navy);padding:0.6rem 2rem;display:flex;gap:0.3rem;overflow-x:auto;border-bottom:1px solid var(--border)}
+.step{width:28px;height:6px;border-radius:3px;background:var(--border);transition:background 0.3s;flex-shrink:0}
+.step.active{background:var(--orange)}.step.done{background:rgba(232,119,34,0.4)}
+.page{display:none;max-width:780px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.page.active{display:block}
+.paradigm-hero{border-radius:16px;padding:2rem;margin-bottom:1.5rem}
+.paradigm-hero.pp{background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(59,130,246,0.05));border:1px solid rgba(59,130,246,0.3)}
+.paradigm-hero.int{background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.3)}
+.paradigm-hero.ct{background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(239,68,68,0.05));border:1px solid rgba(239,68,68,0.3)}
+.paradigm-hero.pm{background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(139,92,246,0.05));border:1px solid rgba(139,92,246,0.3)}
+.lens-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.5rem}
+.pp .lens-label,.pp-color{color:var(--pp)}.int .lens-label,.int-color{color:var(--int)}.ct .lens-label,.ct-color{color:var(--ct)}.pm .lens-label,.pm-color{color:var(--pm)}
+.paradigm-hero h2{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:#fff;margin-bottom:0.3rem}
+.tagline{font-size:1rem;color:var(--muted);font-style:italic;margin-bottom:1.2rem}
+.vibe{font-size:0.95rem;line-height:1.7;color:var(--text)}
+.pillars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.8rem;margin-bottom:1.5rem}
+.pillar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem;text-align:center}
+.pillar-icon{font-size:1.5rem;margin-bottom:0.4rem}
+.pillar-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;color:#fff;margin-bottom:0.3rem}
+.pillar-q{font-size:0.75rem;color:var(--orange);margin-bottom:0.5rem;font-weight:500}
+.pillar-a{font-size:0.82rem;color:var(--muted);line-height:1.5}
+.key-phrase{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;padding:1.2rem;border-radius:12px;margin-bottom:1.5rem}
+.pp .key-phrase{background:rgba(59,130,246,0.1);color:var(--pp);border:1px solid rgba(59,130,246,0.2)}
+.int .key-phrase{background:rgba(245,158,11,0.1);color:var(--int);border:1px solid rgba(245,158,11,0.2)}
+.ct .key-phrase{background:rgba(239,68,68,0.1);color:var(--ct);border:1px solid rgba(239,68,68,0.2)}
+.pm .key-phrase{background:rgba(139,92,246,0.1);color:var(--pm);border:1px solid rgba(139,92,246,0.2)}
+.worked-example{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+.worked-example h3{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;color:#fff;margin-bottom:0.8rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+.ex-tag{font-size:0.72rem;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;padding:0.2rem 0.6rem;border-radius:4px}
+.pp .ex-tag{background:rgba(59,130,246,0.15);color:var(--pp)}.int .ex-tag{background:rgba(245,158,11,0.15);color:var(--int)}
+.ct .ex-tag{background:rgba(239,68,68,0.15);color:var(--ct)}.pm .ex-tag{background:rgba(139,92,246,0.15);color:var(--pm)}
+.scenario-text-block{font-size:0.95rem;line-height:1.7;color:var(--text);margin-bottom:1.2rem;padding:1rem;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--border)}
+.why-breakdown{display:flex;flex-direction:column;gap:0.7rem}
+.why-item{border-radius:8px;padding:0.9rem 1rem;font-size:0.88rem;line-height:1.65}
+.why-item.ont{background:rgba(59,130,246,0.06);border-left:3px solid rgba(59,130,246,0.5)}
+.why-item.epi{background:rgba(245,158,11,0.06);border-left:3px solid rgba(245,158,11,0.5)}
+.why-item.axi{background:rgba(34,197,94,0.06);border-left:3px solid rgba(34,197,94,0.5)}
+.why-item.reasoning{background:rgba(232,119,34,0.08);border-left:3px solid rgba(232,119,34,0.6)}
+.why-label{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.4rem}
+.why-item.ont .why-label{color:#60a5fa}
+.why-item.epi .why-label{color:#fbbf24}
+.why-item.axi .why-label{color:#86efac}
+.why-item.reasoning .why-label{color:var(--orange)}
+.why-definition{font-size:0.83rem;color:var(--text);margin-bottom:0.35rem;font-style:italic;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:0.35rem}
+.why-application{font-size:0.87rem;color:var(--muted);line-height:1.6}
+.activity-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+.activity-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:#fff;margin-bottom:0.3rem;display:flex;align-items:center;gap:0.5rem}
+.activity-badge{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:0.15rem 0.5rem;border-radius:4px;background:rgba(232,119,34,0.2);color:var(--orange)}
+.activity-desc{font-size:0.85rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.55}
+.chip-list{display:flex;flex-direction:column;gap:0.8rem}
+.chip-row{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:1rem;transition:border-color 0.3s}
+.chip-row.locked-correct{border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.04)}
+.chip-text{font-size:0.9rem;color:var(--text);margin-bottom:0.8rem;line-height:1.55;font-style:italic}
+.chip-buttons{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem}
+.chip-btn{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.4rem 1rem;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.82rem;color:var(--muted);cursor:pointer;transition:all 0.15s}
+.chip-btn:hover:not(:disabled){border-color:var(--orange);color:var(--orange)}
+.chip-btn:disabled{cursor:not-allowed;opacity:0.5}
+.chip-fb{font-size:0.83rem;padding:0.65rem 0.9rem;border-radius:7px;display:none;line-height:1.55;margin-top:0.5rem}
+.chip-fb.show{display:block}
+.chip-fb.correct{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac}
+.chip-fb.wrong{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+.chip-fb strong{display:block;margin-bottom:0.2rem;font-family:'Space Grotesk',sans-serif}
+.redo-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:0.3rem 0.8rem;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-top:0.5rem;transition:all 0.15s;font-family:'Inter',sans-serif;display:none}
+.redo-btn.show{display:inline-block}
+.redo-btn:hover{border-color:var(--orange);color:var(--orange)}
+.mq2-scenario{font-size:0.95rem;line-height:1.65;color:var(--text);padding:1rem;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--orange);margin-bottom:1.2rem}
+.mq2-block{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.8rem;transition:opacity 0.3s}
+.mq2-block.locked{opacity:0.3;pointer-events:none}
+.mq2-q-num{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--orange);margin-bottom:0.4rem}
+.mq2-q-text{font-size:0.9rem;color:var(--text);font-weight:500;line-height:1.55;margin-bottom:0.8rem}
+.mq2-opts{display:flex;flex-direction:column;gap:0.4rem}
+.mq2-opt{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.65rem 0.9rem;cursor:pointer;font-size:0.85rem;color:var(--text);text-align:left;transition:all 0.15s;line-height:1.45}
+.mq2-opt:hover:not(:disabled){border-color:var(--orange)}
+.mq2-opt:disabled{cursor:default}
+.mq2-opt.opt-correct{border-color:var(--green);background:rgba(34,197,94,0.08);color:#86efac}
+.mq2-opt.opt-wrong{border-color:var(--red);background:rgba(239,68,68,0.08);color:#fca5a5}
+.mq2-fb{font-size:0.83rem;padding:0.65rem 0.9rem;border-radius:7px;display:none;line-height:1.55;margin-top:0.6rem}
+.mq2-fb.show{display:block}
+.mq2-fb.correct{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac}
+.mq2-fb.wrong{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+.mq2-fb strong{display:block;margin-bottom:0.2rem;font-family:'Space Grotesk',sans-serif}
+.try-again-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:0.3rem 0.8rem;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-top:0.5rem;transition:all 0.15s;font-family:'Inter',sans-serif;display:none}
+.try-again-btn.show{display:inline-block}
+.try-again-btn:hover{border-color:var(--orange);color:var(--orange)}
+.fts-starter{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;margin-bottom:0.6rem;line-height:1.5;padding:0.7rem 1rem;border-radius:7px;background:rgba(255,255,255,0.03);border-left:3px solid var(--orange)}
+.fts-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.92rem;padding:0.8rem 1rem;resize:vertical;min-height:80px;outline:none;transition:border-color 0.18s;line-height:1.6}
+.fts-input:focus{border-color:var(--orange)}
+.fts-hint-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:0.35rem 0.8rem;border-radius:6px;font-size:0.78rem;cursor:pointer;margin-top:0.5rem;transition:all 0.18s;font-family:'Inter',sans-serif}
+.fts-hint-btn:hover{border-color:var(--orange);color:var(--orange)}
+.fts-hint{font-size:0.82rem;color:#93c5fd;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:6px;padding:0.6rem 0.9rem;margin-top:0.5rem;display:none;line-height:1.5}
+.fts-hint.show{display:block}
+.word-count{font-size:0.75rem;color:var(--muted);text-align:right;margin-top:0.3rem}
+.unlock-msg{font-size:0.82rem;color:var(--green);margin-top:0.4rem;display:none}
+.unlock-msg.show{display:block}
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.8rem;margin-bottom:1.2rem;transition:border-color 0.3s}
+.quiz-card.correct{border-color:var(--green)}.quiz-card.wrong{border-color:var(--red)}
+.quiz-eyebrow{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--orange);margin-bottom:0.5rem}
+.quiz-scenario{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1rem}
+.quiz-hint-bar{margin-bottom:0.8rem}
+.quiz-hint-pill{background:none;border:1px solid var(--border);color:var(--muted);padding:0.25rem 0.7rem;border-radius:999px;font-size:0.75rem;cursor:pointer;transition:all 0.18s;font-family:'Inter',sans-serif}
+.quiz-hint-pill:hover{border-color:var(--orange);color:var(--orange)}
+.quiz-hint-text{font-size:0.82rem;color:#93c5fd;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);border-radius:6px;padding:0.6rem 0.9rem;margin-bottom:0.8rem;display:none;line-height:1.5}
+.quiz-hint-text.show{display:block}
+.quiz-buttons{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.quiz-btn{background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:0.7rem 1rem;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.85rem;color:var(--text);transition:all 0.18s;text-align:left;display:flex;align-items:center;gap:0.5rem}
+.quiz-btn:hover:not(:disabled){border-color:var(--orange)}.quiz-btn:disabled{opacity:0.5;cursor:not-allowed}
+.quiz-btn.sel-correct{border-color:var(--green);background:rgba(34,197,94,0.08);color:#86efac}
+.quiz-btn.sel-wrong{border-color:var(--red);background:rgba(239,68,68,0.08);color:#fca5a5}
+.quiz-btn.reveal{border-color:var(--green);background:rgba(34,197,94,0.05)}
+.quiz-feedback{margin-top:1rem;padding:0.9rem 1.1rem;border-radius:8px;font-size:0.88rem;line-height:1.55;display:none}
+.quiz-feedback.correct{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac;display:block}
+.quiz-feedback.wrong{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;display:block}
+.quiz-feedback strong{display:block;margin-bottom:0.3rem}
+.recap-score-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;margin-bottom:1.5rem}
+.recap-score-num{font-family:'Space Grotesk',sans-serif;font-size:3.5rem;font-weight:700;color:var(--orange)}
+.recap-score-label{color:var(--muted);font-size:0.95rem;margin-top:0.3rem}
+.recap-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:0.8rem}
+.recap-item.correct-item{border-left:4px solid var(--green)}.recap-item.wrong-item{border-left:4px solid var(--red)}
+.recap-q-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:0.5rem}
+.recap-scenario-preview{font-size:0.88rem;color:var(--text);margin-bottom:0.8rem;line-height:1.5}
+.recap-tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem}
+.recap-tag{font-size:0.75rem;padding:0.2rem 0.7rem;border-radius:999px;font-weight:600}
+.tag-ok{background:rgba(34,197,94,0.15);color:#86efac}.tag-ng{background:rgba(239,68,68,0.15);color:#fca5a5}.tag-ans{background:rgba(232,119,34,0.15);color:var(--orange)}
+.recap-explanation{font-size:0.85rem;color:var(--muted);line-height:1.55}
+.iyw-section{margin-bottom:1.5rem}
+.iyw-label{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.4rem}
+.iyw-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.iyw-label span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:#fff}
+.iyw-hint-bar{display:flex;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap}
+.iyw-starter{font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem;line-height:1.5;font-style:italic;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.02);border-radius:6px;border-left:2px solid var(--border)}
+.iyw-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.92rem;padding:0.9rem 1rem;resize:vertical;min-height:90px;outline:none;transition:border-color 0.18s;line-height:1.6}
+.iyw-textarea:focus{border-color:var(--orange)}
+.char-count{font-size:0.75rem;color:var(--muted);text-align:right;margin-top:0.3rem}
+.hint-pill{background:none;border:1px solid var(--border);color:var(--muted);padding:0.25rem 0.7rem;border-radius:999px;font-size:0.75rem;cursor:pointer;transition:all 0.18s;font-family:'Inter',sans-serif}
+.hint-pill:hover{border-color:var(--orange);color:var(--orange)}
+.hint-reveal{font-size:0.82rem;color:#93c5fd;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);border-radius:6px;padding:0.6rem 0.9rem;margin-top:0.4rem;display:none;line-height:1.5}
+.hint-reveal.show{display:block}
+.major-select-wrap label{display:block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.85rem;color:var(--orange);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.4rem}
+.major-select-wrap select,.field-q select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.95rem;padding:0.8rem 1rem;outline:none;transition:border-color 0.18s;cursor:pointer;margin-bottom:1.5rem}
+.major-select-wrap select:focus,.field-q select:focus{border-color:var(--orange)}
+.major-select-wrap select option,.field-q select option{background:var(--surface)}
+.field-scenario-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.8rem;margin-bottom:1.5rem;display:none}
+.field-scenario-card.visible{display:block}
+.field-scenario-eyebrow{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.6rem}
+.field-scenario-text{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.5rem;padding:1rem;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--orange)}
+.field-q{margin-bottom:1.2rem}
+.field-q label{display:block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem}
+.field-q-hint{font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;line-height:1.5;font-style:italic}
+.field-q textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.8rem 1rem;resize:vertical;min-height:80px;outline:none;transition:border-color 0.18s;line-height:1.6}
+.field-q textarea:focus{border-color:var(--orange)}
+.btn-primary{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:0.85rem 2rem;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:background 0.18s,transform 0.15s;display:inline-block}
+.btn-primary:hover{background:#d96a15;transform:translateY(-1px)}
+.btn-primary:disabled{background:#6b5038;cursor:not-allowed;transform:none;opacity:0.6}
+.btn-secondary{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1.5rem;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.18s}
+.btn-secondary:hover{border-color:var(--orange);color:var(--orange)}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;gap:1rem;flex-wrap:wrap}
+.btn-row-right{justify-content:flex-end}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:0.4rem}
+.page-subtitle{color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem}
+.lock-msg{font-size:0.82rem;color:var(--orange);text-align:center;margin-top:0.5rem;font-style:italic}
+.download-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:1.5rem;text-align:center}
+.download-card h2{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.5rem}
+.download-card p{color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem}
+.student-name-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.95rem;padding:0.8rem 1rem;outline:none;transition:border-color 0.18s;margin-bottom:1rem}
+.student-name-input:focus{border-color:var(--orange)}
+.notif{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);border:1px solid var(--orange);border-radius:10px;padding:0.8rem 1.2rem;font-size:0.88rem;color:var(--text);z-index:999;transform:translateY(100px);transition:transform 0.3s;max-width:280px}
+.notif.show{transform:translateY(0)}
+@media(max-width:600px){.pillars{grid-template-columns:1fr}.quiz-buttons{grid-template-columns:1fr}.btn-row{flex-direction:column}.page{padding:1.5rem 1rem 3rem}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-glasses" id="hGlasses">🕶️</div>
+  <div class="header-text"><p>TGE 1150 &mdash; Module 1</p><h1>The Lens Lab</h1></div>
+  <div class="page-indicator" id="pageIndicator">1 of 9</div>
+</div>
+<div class="steps-bar" id="stepsBar"></div>
+<!-- PAGE 1: POSTPOSITIVISM -->
+<div class="page active" id="page1">
+  <div class="paradigm-hero pp">
+    <div class="lens-label">Paradigm 1 of 4 — The Data Lens</div>
+    <h2>Postpositivism</h2>
+    <div class="tagline">also called Functionalism</div>
+    <div class="vibe">A postpositivist looks at the world and sees a machine. Reality is objective. It exists independently of what people think or feel about it. Facts are facts whether you believe in them or not. The goal is to measure, analyze, and fix. Individual mindsets, feelings, and stories are largely irrelevant. What matters is the data.</div>
+  </div>
+  <div class="key-phrase pp">"No feelings. Just facts. Fix the machine."</div>
+  <div class="pillars">
+    <div class="pillar"><div class="pillar-icon">🌍</div><div class="pillar-name">Ontology</div><div class="pillar-q">What is real?</div><div class="pillar-a">Reality is objective and exists independently of what people think or feel. Facts exist whether we like them or not.</div></div>
+    <div class="pillar"><div class="pillar-icon">🔬</div><div class="pillar-name">Epistemology</div><div class="pillar-q">How do we know?</div><div class="pillar-a">Truth is discovered through data, measurement, observation, and hypothesis testing. You run the numbers and test your theory against hard evidence.</div></div>
+    <div class="pillar"><div class="pillar-icon">⚙️</div><div class="pillar-name">Axiology</div><div class="pillar-q">What matters?</div><div class="pillar-a">Objectivity, accuracy, efficiency, and measurable results. The goal is to describe, explain, predict, and control. Individual feelings are superfluous.</div></div>
+  </div>
+  <div class="worked-example pp">
+    <h3>Worked Example <span class="ex-tag">Breaking Down the Lens</span></h3>
+    <div class="scenario-text-block">After someone leaves the group chat, Maya pulls up the message history. She counts exactly 14 messages sent before the exit, tracks the timestamps, and notes the average response time dropped from 4 minutes to 22 minutes over the last three days. She concludes something changed in the group dynamic based on measurable patterns.</div>
+    <div class="why-breakdown">
+      <div class="why-item ont">
+        <span class="why-label">🌍 Ontology — What is real?</span>
+        <div class="why-definition">For postpositivism: reality is objective and exists independently of feelings or interpretation. What happens in the world can be measured and documented as fact.</div>
+        <div class="why-application">In this scenario: Maya treats the group chat as a measurable system. She believes something real changed — not something felt or perceived — and that change exists as hard fact in the message data regardless of how anyone feels about it.</div>
+      </div>
+      <div class="why-item epi">
+        <span class="why-label">🔬 Epistemology — How does she know?</span>
+        <div class="why-definition">For postpositivism: truth is discovered through data, measurement, and evidence. Numbers are the most reliable source of knowledge.</div>
+        <div class="why-application">In this scenario: Maya counts messages, tracks timestamps, and calculates average response times. She does not ask people how they feel or what they think happened. Her way of knowing is entirely through measurable evidence.</div>
+      </div>
+      <div class="why-item axi">
+        <span class="why-label">⚙️ Axiology — What does she value?</span>
+        <div class="why-definition">For postpositivism: objectivity and measurable results matter most. Feelings and interpretations are irrelevant to the analysis.</div>
+        <div class="why-application">In this scenario: Maya values the objective evidence over any emotional context. She does not care why people felt the way they did or what the messages meant to them. She cares only about the patterns the numbers reveal.</div>
+      </div>
+      <div class="why-item reasoning">
+        <span class="why-label">💡 Why this is Postpositivism</span>
+        <div class="why-application">Maya is a postpositivist because she treats a social situation like a data problem. She does not ask what the messages meant, who was hurt, or who has power in the group. She counts, tracks, and calculates. Every step of her analysis is grounded in objective, measurable evidence. That is the Data Lens from start to finish.</div>
+      </div>
+    </div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 1 <span class="activity-badge">Pillar Match</span></div>
+    <div class="activity-desc">Each phrase below describes one of the three pillars of Postpositivism. For each phrase, choose which pillar it belongs to — Ontology, Epistemology, or Axiology. You must get all three correct to move on. Wrong answers explain why. Right answers explain why too. You can redo any answer as many times as you need.</div>
+    <div class="chip-list" id="pp-chips"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 2 <span class="activity-badge">Dig Deeper</span></div>
+    <div class="activity-desc">Read the scenario and answer all three questions. Each question must be answered correctly before the next one unlocks. Wrong answers show why and let you try again.</div>
+    <div class="mq2-scenario">A quality control engineer receives a batch of customer complaints about defective parts. She pulls the inspection logs from the last 30 days, runs a statistical control chart, and identifies that defects spike every Thursday afternoon. She schedules a machine calibration check for Thursday morning and then measures whether the defect rate drops the following week.</div>
+    <div id="pp-mq2"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 3 <span class="activity-badge">In Your Own Words</span></div>
+    <div class="activity-desc">Complete the sentence in your own words. This response will appear in your final PDF. Minimum 15 words.</div>
+    <div class="fts-starter pp-color">When someone is wearing the Postpositivism lens, they walk into a problem and the first thing they do is...</div>
+    <textarea class="fts-input" id="pp-fts" oninput="checkFTS('pp-fts','pp-fts-wc','pp-fts-unlock','pp',15)" placeholder="Finish the sentence in your own words..."></textarea>
+    <div class="word-count" id="pp-fts-wc">0 words</div>
+    <button class="fts-hint-btn" onclick="toggleHint('pp-fts-hint')">💡 Need a hint?</button>
+    <div class="fts-hint" id="pp-fts-hint">Think about Maya and the group chat. What did she reach for first? Think about the QC engineer. What did she do before making any decisions about the problem?</div>
+    <div class="unlock-msg" id="pp-fts-unlock">Good. You can move on.</div>
+  </div>
+  <div class="btn-row">
+    <span></span>
+    <button class="btn-primary" id="pp-next-btn" onclick="goTo(2)" disabled>Next: Interpretivism →</button>
+  </div>
+  <div class="lock-msg" id="pp-lock-msg">Complete all three activities to unlock the next page.</div>
+</div>
+
+<!-- PAGE 2: INTERPRETIVISM -->
+<div class="page" id="page2">
+  <div class="paradigm-hero int">
+    <div class="lens-label">Paradigm 2 of 4 — The Meaning Lens</div>
+    <h2>Interpretivism</h2>
+    <div class="tagline">also called Social Constructionism</div>
+    <div class="vibe">An interpretivist looks at the world and sees a shared story. Reality is not some objective thing sitting out there waiting to be measured. Reality is constructed through human experience, language, relationships, and meaning-making. To understand a situation, you have to walk in the shoes of the people living it.</div>
+  </div>
+  <div class="key-phrase int">"Walk in their shoes. Find the meaning."</div>
+  <div class="pillars">
+    <div class="pillar"><div class="pillar-icon">💬</div><div class="pillar-name">Ontology</div><div class="pillar-q">What is real?</div><div class="pillar-a">Reality is constructed through human experience and meaning-making. Organizations exist in the minds and relationships of the people inside them.</div></div>
+    <div class="pillar"><div class="pillar-icon">👂</div><div class="pillar-name">Epistemology</div><div class="pillar-q">How do we know?</div><div class="pillar-a">Truth is understood by listening to people's stories and lived experiences. You interpret from within. Interviews, conversation, and observation are how you learn.</div></div>
+    <div class="pillar"><div class="pillar-icon">❤️</div><div class="pillar-name">Axiology</div><div class="pillar-q">What matters?</div><div class="pillar-a">Empathy, understanding diverse perspectives, and honoring people's subjective experiences as valid and important. The goal is deep understanding, not prediction and control.</div></div>
+  </div>
+  <div class="worked-example int">
+    <h3>Worked Example <span class="ex-tag">Breaking Down the Lens</span></h3>
+    <div class="scenario-text-block">Derrick gets cut off in traffic. Instead of honking, he pauses and thinks: that driver looked stressed. Maybe they are running late for something that really matters to them. He gives them the benefit of the doubt and wonders what their morning has been like.</div>
+    <div class="why-breakdown">
+      <div class="why-item ont">
+        <span class="why-label">🌍 Ontology — What is real?</span>
+        <div class="why-definition">For interpretivism: reality is constructed through human experience. What something means to a person is just as real as any physical fact. The story behind an action is part of what makes it real.</div>
+        <div class="why-application">In this scenario: Derrick believes the driver's reality is shaped by their experience and context — not just the observable behavior of cutting someone off. He treats the human story behind the action as real and worth understanding.</div>
+      </div>
+      <div class="why-item epi">
+        <span class="why-label">🔬 Epistemology — How does he know?</span>
+        <div class="why-definition">For interpretivism: truth is understood by listening, imagining, and interpreting lived experience. You learn by getting inside the other person's perspective, not by measuring from the outside.</div>
+        <div class="why-application">In this scenario: Derrick does not reach for data. He tries to imagine what the driver's morning might have been like. His way of knowing is empathy and perspective-taking — not speed calculations or reaction-time analysis.</div>
+      </div>
+      <div class="why-item axi">
+        <span class="why-label">❤️ Axiology — What does he value?</span>
+        <div class="why-definition">For interpretivism: empathy and understanding people's subjective experiences matter most. The human story behind a situation is more important than the objective facts of what happened.</div>
+        <div class="why-application">In this scenario: Derrick values the human context behind the action over the physical event itself. He cares about understanding the other person's situation, not assigning blame based on what objectively occurred.</div>
+      </div>
+      <div class="why-item reasoning">
+        <span class="why-label">💡 Why this is Interpretivism</span>
+        <div class="why-application">Derrick is an interpretivist because he responds to a factual event by asking about human meaning. A postpositivist would calculate the physics of the near miss. Derrick wonders what that person's morning was like. That shift from measuring to understanding — from fact to story — is the entire difference between the two lenses.</div>
+      </div>
+    </div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 1 <span class="activity-badge">Pillar Match</span></div>
+    <div class="activity-desc">Each phrase below describes one of the three pillars of Interpretivism. Choose the correct pillar for each one. You must get all three correct to move on.</div>
+    <div class="chip-list" id="int-chips"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 2 <span class="activity-badge">Dig Deeper</span></div>
+    <div class="activity-desc">Read the scenario and answer all three questions. Each must be correct before the next one unlocks.</div>
+    <div class="mq2-scenario">A social worker is trying to understand why a client keeps missing mandatory appointments. Instead of flagging the absences in the system and moving on, she calls the client and asks them to walk her through what a typical morning looks like for them. She learns the client works a night shift that ends at 6 AM and the appointments are scheduled for 8 AM.</div>
+    <div id="int-mq2"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 3 <span class="activity-badge">In Your Own Words</span></div>
+    <div class="activity-desc">Complete the sentence in your own words. This carries over to your final PDF. Minimum 15 words.</div>
+    <div class="fts-starter int-color">The difference between a postpositivist and an interpretivist looking at the same problem is that the postpositivist reaches for data while the interpretivist...</div>
+    <textarea class="fts-input" id="int-fts" oninput="checkFTS('int-fts','int-fts-wc','int-fts-unlock','int',15)" placeholder="Finish the sentence in your own words..."></textarea>
+    <div class="word-count" id="int-fts-wc">0 words</div>
+    <button class="fts-hint-btn" onclick="toggleHint('int-fts-hint')">💡 Need a hint?</button>
+    <div class="fts-hint" id="int-fts-hint">Think about Derrick in traffic. Think about the social worker who called the client. What were they both reaching for that the postpositivist would not?</div>
+    <div class="unlock-msg" id="int-fts-unlock">Good. You can move on.</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(1)">← Back</button>
+    <button class="btn-primary" id="int-next-btn" onclick="goTo(3)" disabled>Next: Critical Theory →</button>
+  </div>
+  <div class="lock-msg" id="int-lock-msg">Complete all three activities to unlock the next page.</div>
+</div>
+
+<!-- PAGE 3: CRITICAL THEORY -->
+<div class="page" id="page3">
+  <div class="paradigm-hero ct">
+    <div class="lens-label">Paradigm 3 of 4 — The Power Lens</div>
+    <h2>Critical Theory</h2>
+    <div class="tagline">also called Radical Structuralism</div>
+    <div class="vibe">A critical theorist looks at the world and sees hidden power structures. Systems are not neutral. They serve some people and marginalize others. What looks like a natural, fair way of doing things is often a structure that was built to benefit whoever had power when it was created. Critical theory asks: who benefits from the way things are? Whose voice gets heard and whose gets silenced?</div>
+  </div>
+  <div class="key-phrase ct">"Reality is rigged. Expose it. Emancipate the powerless."</div>
+  <div class="pillars">
+    <div class="pillar"><div class="pillar-icon">🏛️</div><div class="pillar-name">Ontology</div><div class="pillar-q">What is real?</div><div class="pillar-a">Reality includes hidden power structures shaped by history, culture, and society. What appears natural is often the result of systems built by and for those in power. Conflict, not harmony, is the natural state.</div></div>
+    <div class="pillar"><div class="pillar-icon">🔍</div><div class="pillar-name">Epistemology</div><div class="pillar-q">How do we know?</div><div class="pillar-a">Truth is uncovered by questioning power, examining whose voices are heard and whose are silenced, and exposing what has been made to look natural when it is not.</div></div>
+    <div class="pillar"><div class="pillar-icon">✊</div><div class="pillar-name">Axiology</div><div class="pillar-q">What matters?</div><div class="pillar-a">Justice, equality, and emancipation. Exposing oppression, amplifying marginalized voices, and creating real social change. Research should serve the powerless, not the powerful.</div></div>
+  </div>
+  <div class="worked-example ct">
+    <h3>Worked Example <span class="ex-tag">Breaking Down the Lens</span></h3>
+    <div class="scenario-text-block">During a team meeting, Aaliyah notices that whenever Marcus speaks, everyone nods and writes things down. When she makes the exact same point ten minutes later, people keep typing and nobody responds. She starts wondering: who decided Marcus gets to be the voice of authority here, and what does this group do to people whose ideas are systematically ignored?</div>
+    <div class="why-breakdown">
+      <div class="why-item ont">
+        <span class="why-label">🌍 Ontology — What is real?</span>
+        <div class="why-definition">For critical theory: reality includes hidden power structures that operate beneath the surface of everyday interactions. Conflict and inequality are the natural state of things, not exceptions to the rule.</div>
+        <div class="why-application">In this scenario: Aaliyah believes a real power structure is operating in that meeting room, one that gives Marcus institutional authority and denies her the same. That hidden structure is just as real as anything observable in the room.</div>
+      </div>
+      <div class="why-item epi">
+        <span class="why-label">🔍 Epistemology — How does she know?</span>
+        <div class="why-definition">For critical theory: truth is uncovered by observing patterns of power — who gets heard, who gets ignored, who benefits, and who is marginalized. You expose what hides beneath the surface.</div>
+        <div class="why-application">In this scenario: Aaliyah learns by watching the pattern across the meeting. She notices who gets responses and who does not, and asks what structural force is producing that pattern. Her method is power analysis, not data collection or empathy for one person.</div>
+      </div>
+      <div class="why-item axi">
+        <span class="why-label">✊ Axiology — What does she value?</span>
+        <div class="why-definition">For critical theory: justice and emancipation matter most. The goal is not just to describe or understand the problem — it is to expose and change the structures that create it.</div>
+        <div class="why-application">In this scenario: Aaliyah values justice. She is not satisfied knowing the pattern exists. She wants to name it, expose it, and change it. Her question — what does this group do to people whose ideas are systematically ignored — is a call to action, not just an observation.</div>
+      </div>
+      <div class="why-item reasoning">
+        <span class="why-label">💡 Why this is Critical Theory</span>
+        <div class="why-application">Aaliyah is a critical theorist because she moves past the surface and asks a structural power question: who designed this dynamic and who benefits from it? A postpositivist might count how many times each person spoke. An interpretivist might try to understand how Marcus feels about his role. Aaliyah is asking something different: why does power operate this way in this room, and what needs to change?</div>
+      </div>
+    </div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 1 <span class="activity-badge">Pillar Match</span></div>
+    <div class="activity-desc">Each phrase below describes one of the three pillars of Critical Theory. Choose the correct pillar for each one. You must get all three correct to move on.</div>
+    <div class="chip-list" id="ct-chips"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 2 <span class="activity-badge">Dig Deeper</span></div>
+    <div class="activity-desc">Read the scenario and answer all three questions. Each must be correct before the next one unlocks.</div>
+    <div class="mq2-scenario">A hospital administrator reviews patient complaint scores and notices that patients in the lower-income service area consistently rate their care experience lower than patients in the affluent service area. She starts asking: is this about care quality, or is this about the resources, staffing ratios, and cultural competency training each unit receives? Who designed this system, and whose experience did they prioritize when they built it?</div>
+    <div id="ct-mq2"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 3 <span class="activity-badge">In Your Own Words</span></div>
+    <div class="activity-desc">Complete the sentence in your own words. This carries over to your final PDF. Minimum 15 words.</div>
+    <div class="fts-starter ct-color">A critical theorist does not accept that things are just naturally the way they are. When they see a system or a policy, the first question they ask is...</div>
+    <textarea class="fts-input" id="ct-fts" oninput="checkFTS('ct-fts','ct-fts-wc','ct-fts-unlock','ct',15)" placeholder="Finish the sentence in your own words..."></textarea>
+    <div class="word-count" id="ct-fts-wc">0 words</div>
+    <button class="fts-hint-btn" onclick="toggleHint('ct-fts-hint')">💡 Need a hint?</button>
+    <div class="fts-hint" id="ct-fts-hint">Think about Aaliyah in the meeting. Think about the hospital administrator. What were they both asking underneath the surface of the situation?</div>
+    <div class="unlock-msg" id="ct-fts-unlock">Good. You can move on.</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(2)">← Back</button>
+    <button class="btn-primary" id="ct-next-btn" onclick="goTo(4)" disabled>Next: Postmodernism →</button>
+  </div>
+  <div class="lock-msg" id="ct-lock-msg">Complete all three activities to unlock the next page.</div>
+</div>
+
+<!-- PAGE 4: POSTMODERNISM -->
+<div class="page" id="page4">
+  <div class="paradigm-hero pm">
+    <div class="lens-label">Paradigm 4 of 4 — The Perspectives Lens</div>
+    <h2>Postmodernism</h2>
+    <div class="tagline">also called Radical Humanism</div>
+    <div class="vibe">A postmodernist looks at the world and sees multiple, competing realities. There is no single objective truth. There is no one correct way to see a situation. Everyone is looking through their own lens, shaped by their own history, culture, language, and experience. Multiple versions of reality exist simultaneously, and they are all valid from the perspective of the person living them.</div>
+  </div>
+  <div class="key-phrase pm">"There is no single truth. Deconstruct the labels."</div>
+  <div class="pillars">
+    <div class="pillar"><div class="pillar-icon">🌊</div><div class="pillar-name">Ontology</div><div class="pillar-q">What is real?</div><div class="pillar-a">There is no single objective reality. Multiple, competing versions of what is real coexist simultaneously. Reality is fluid, fragmented, and constructed differently by each person.</div></div>
+    <div class="pillar"><div class="pillar-icon">🔮</div><div class="pillar-name">Epistemology</div><div class="pillar-q">How do we know?</div><div class="pillar-a">There is no single way to know truth. Data, stories, intuition, and experience are all equally valid ways of knowing. Knowledge is always positioned and never fully objective.</div></div>
+    <div class="pillar"><div class="pillar-icon">🎭</div><div class="pillar-name">Axiology</div><div class="pillar-q">What matters?</div><div class="pillar-a">Plurality, respecting all perspectives equally, and rejecting rigid hierarchies about what counts as truth. Recognizing that your reality is just one point of view among many.</div></div>
+  </div>
+  <div class="worked-example pm">
+    <h3>Worked Example <span class="ex-tag">Breaking Down the Lens</span></h3>
+    <div class="scenario-text-block">Someone sends a thumbs up emoji in the group chat. Half the group thinks it means great, moving on. The other half thinks it is passive aggressive. Meanwhile the person who sent it was just confirming they saw the message while driving. Three people. Same emoji. Three completely different realities.</div>
+    <div class="why-breakdown">
+      <div class="why-item ont">
+        <span class="why-label">🌍 Ontology — What is real?</span>
+        <div class="why-definition">For postmodernism: there is no single objective reality. Multiple, competing versions of what is real coexist simultaneously. Reality is fragmented and shaped by each person's position, language, and experience.</div>
+        <div class="why-application">In this scenario: three people are experiencing three completely different realities from the same symbol at the same moment. All three are equally real from where each person is standing. There is no one objective thumbs up reality that exists outside of how each person experiences it.</div>
+      </div>
+      <div class="why-item epi">
+        <span class="why-label">🔮 Epistemology — How do they know?</span>
+        <div class="why-definition">For postmodernism: there is no single correct way to know truth. All ways of knowing — intuition, emotion, cultural context, lived experience — are equally valid. Knowledge is always shaped by who is doing the knowing.</div>
+        <div class="why-application">In this scenario: each person's interpretation of the emoji is shaped by their own relationship with the sender, their emotional state, their cultural background, and their expectations. No single method of reading the emoji is more valid than the others.</div>
+      </div>
+      <div class="why-item axi">
+        <span class="why-label">🎭 Axiology — What matters?</span>
+        <div class="why-definition">For postmodernism: plurality matters most. All perspectives deserve equal respect. There is no hierarchy of truth. Recognizing that your own reading of a situation is just one point of view among many valid ones.</div>
+        <div class="why-application">In this scenario: it matters that we recognize all three interpretations as valid, not that we find the correct one. The postmodernist is not trying to fix the miscommunication. They are using it to show that meaning is never fixed and always multiple.</div>
+      </div>
+      <div class="why-item reasoning">
+        <span class="why-label">💡 Why this is Postmodernism</span>
+        <div class="why-application">This is postmodernism because the scenario does not point toward one correct answer. A postpositivist would try to find the objectively correct interpretation. An interpretivist would try to understand how one person experienced it. A critical theorist would ask who had the power to define what the emoji meant. The postmodernist says all three realities are happening simultaneously and none of them is more real than the others. That is the Perspectives Lens.</div>
+      </div>
+    </div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 1 <span class="activity-badge">Pillar Match</span></div>
+    <div class="activity-desc">Each phrase below describes one of the three pillars of Postmodernism. Choose the correct pillar for each one. You must get all three correct to move on.</div>
+    <div class="chip-list" id="pm-chips"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 2 <span class="activity-badge">Dig Deeper</span></div>
+    <div class="activity-desc">Read the scenario and answer all three questions. Each must be correct before the next one unlocks.</div>
+    <div class="mq2-scenario">Three nurses are reading the same patient's chart note from the overnight shift. The night nurse who wrote it sees a clear, complete documentation of everything that happened. The day nurse taking over sees ambiguous language that could mean two completely different things clinically. The charge nurse sees a note that will probably generate a quality review flag. Three professionals. One document. Three completely different realities.</div>
+    <div id="pm-mq2"></div>
+  </div>
+  <div class="activity-section">
+    <div class="activity-title">Activity 3 <span class="activity-badge">In Your Own Words</span></div>
+    <div class="activity-desc">Complete the sentence in your own words. This carries over to your final PDF. Minimum 15 words.</div>
+    <div class="fts-starter pm-color">Postmodernism is different from the other three paradigms because it does not just offer a different way of seeing reality — it argues that...</div>
+    <textarea class="fts-input" id="pm-fts" oninput="checkFTS('pm-fts','pm-fts-wc','pm-fts-unlock','pm',15)" placeholder="Finish the sentence in your own words..."></textarea>
+    <div class="word-count" id="pm-fts-wc">0 words</div>
+    <button class="fts-hint-btn" onclick="toggleHint('pm-fts-hint')">💡 Need a hint?</button>
+    <div class="fts-hint" id="pm-fts-hint">Think about the thumbs up emoji where three people experienced the same symbol three completely different ways. Think about the three nurses reading the same chart. What was true about those situations that is different from the other paradigms?</div>
+    <div class="unlock-msg" id="pm-fts-unlock">Good. You can move on.</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(3)">← Back</button>
+    <button class="btn-primary" id="pm-next-btn" onclick="goTo(5)" disabled>Start the Quiz →</button>
+  </div>
+  <div class="lock-msg" id="pm-lock-msg">Complete all three activities to unlock the next page.</div>
+</div>
+<!-- PAGE 5: QUIZ -->
+<div class="page" id="page5">
+  <div class="page-title">Identify the Lens</div>
+  <div class="page-subtitle">Eight scenarios. Pick the paradigm lens for each one. A hint is available on every question if you need it. Answer all eight before moving on.</div>
+  <div style="margin-bottom:1rem"><button class="btn-secondary" onclick="goTo(4)">← Back to Postmodernism</button></div>
+  <details style="margin-bottom:1.5rem">
+    <summary style="cursor:pointer;color:var(--orange);font-size:0.85rem;font-weight:600;font-family:'Space Grotesk',sans-serif;padding:0.5rem 0">Show Cheat Sheet</summary>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:0.5rem;display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+      <div style="font-size:0.8rem;line-height:1.5"><strong style="color:var(--pp);display:block;margin-bottom:0.2rem">🔵 Postpositivism</strong><span style="color:var(--muted)">Objective reality. Facts and data. Fix the machine. No feelings, just numbers.</span></div>
+      <div style="font-size:0.8rem;line-height:1.5"><strong style="color:var(--int);display:block;margin-bottom:0.2rem">🟡 Interpretivism</strong><span style="color:var(--muted)">Shared story. Walk in their shoes. Understand the human experience behind the situation.</span></div>
+      <div style="font-size:0.8rem;line-height:1.5"><strong style="color:var(--ct);display:block;margin-bottom:0.2rem">🔴 Critical Theory</strong><span style="color:var(--muted)">Reality is rigged. Who has power? Whose voice is silenced? Expose the hidden structure.</span></div>
+      <div style="font-size:0.8rem;line-height:1.5"><strong style="color:var(--pm);display:block;margin-bottom:0.2rem">🟣 Postmodernism</strong><span style="color:var(--muted)">No single truth. Multiple realities coexist. Deconstruct the labels and grand narratives.</span></div>
+    </div>
+  </details>
+  <div id="quizContainer"></div>
+  <div class="btn-row btn-row-right" id="quizNextRow" style="display:none">
+    <button class="btn-secondary" onclick="goTo(4)" style="margin-right:auto">← Back</button>
+    <button class="btn-primary" onclick="goTo(6)">See My Results →</button>
+  </div>
+</div>
+
+<!-- PAGE 6: RECAP -->
+<div class="page" id="page6">
+  <div class="page-title">Results Recap</div>
+  <div class="page-subtitle">Here is how you did. Review anything you missed before moving on.</div>
+  <div class="recap-score-box">
+    <div class="recap-score-num" id="recapScoreNum">0/8</div>
+    <div class="recap-score-label" id="recapScoreLabel"></div>
+  </div>
+  <div id="recapContainer"></div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(5)">← Back</button>
+    <button class="btn-primary" onclick="goTo(7)">Next: In Your Own Words →</button>
+  </div>
+</div>
+
+<!-- PAGE 7: IN YOUR OWN WORDS -->
+<div class="page" id="page7">
+  <div class="page-title">In Your Own Words</div>
+  <div class="page-subtitle">These are your Activity 3 responses from each paradigm page. Review them and revise if you want to before moving on. Your final responses here go into the PDF.</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;font-size:0.88rem;color:var(--muted);line-height:1.6">Your Activity 3 sentence completions from pages 1 through 4 are pre-loaded below. Edit any response directly in the box if you want to revise it. These will appear in your PDF and serve as notes for your Panopto video.</div>
+
+  <div class="iyw-section">
+    <div class="iyw-label"><div class="iyw-dot" style="background:var(--pp)"></div><span>Postpositivism</span></div>
+    <div class="fts-starter pp-color" style="margin-bottom:0.6rem;font-size:0.88rem">When someone is wearing the Postpositivism lens, they walk into a problem and the first thing they do is...</div>
+    <textarea class="iyw-textarea" id="iyw1" placeholder="Complete Activity 3 on the Postpositivism page first, then return here."></textarea>
+  </div>
+
+  <div class="iyw-section">
+    <div class="iyw-label"><div class="iyw-dot" style="background:var(--int)"></div><span>Interpretivism</span></div>
+    <div class="fts-starter int-color" style="margin-bottom:0.6rem;font-size:0.88rem">The difference between a postpositivist and an interpretivist looking at the same problem is that the postpositivist reaches for data while the interpretivist...</div>
+    <textarea class="iyw-textarea" id="iyw2" placeholder="Complete Activity 3 on the Interpretivism page first, then return here."></textarea>
+  </div>
+
+  <div class="iyw-section">
+    <div class="iyw-label"><div class="iyw-dot" style="background:var(--ct)"></div><span>Critical Theory</span></div>
+    <div class="fts-starter ct-color" style="margin-bottom:0.6rem;font-size:0.88rem">A critical theorist does not accept that things are just naturally the way they are. When they see a system or a policy, the first question they ask is...</div>
+    <textarea class="iyw-textarea" id="iyw3" placeholder="Complete Activity 3 on the Critical Theory page first, then return here."></textarea>
+  </div>
+
+  <div class="iyw-section">
+    <div class="iyw-label"><div class="iyw-dot" style="background:var(--pm)"></div><span>Postmodernism</span></div>
+    <div class="fts-starter pm-color" style="margin-bottom:0.6rem;font-size:0.88rem">Postmodernism is different from the other three paradigms because it does not just offer a different way of seeing reality — it argues that...</div>
+    <textarea class="iyw-textarea" id="iyw4" placeholder="Complete Activity 3 on the Postmodernism page first, then return here."></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(6)">← Back</button>
+    <button class="btn-primary" onclick="goTo(8)">Next: Your Field Scenario →</button>
+  </div>
+</div>
+
+<!-- PAGE 8: MAJOR SCENARIO -->
+<div class="page" id="page8">
+  <div class="page-title">Your Field Scenario</div>
+  <div class="page-subtitle">Select your program. You will get a scenario from your career field. Read it carefully and answer all four questions.</div>
+  <div style="background:rgba(232,119,34,0.1);border:1px solid rgba(232,119,34,0.4);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:1.5rem;font-size:0.88rem;line-height:1.6;color:#fdba74">
+    <strong style="display:block;font-family:'Space Grotesk',sans-serif;margin-bottom:0.3rem;color:var(--orange)">Canvas Submission + Panopto Video</strong>
+    This scenario and your four answers below are your Canvas submission and Panopto recording prompt. Download the PDF at the end, submit it to Canvas, and record your Panopto video walking through the scenario, your paradigm identification, and your four responses.
+  </div>
+  <div class="major-select-wrap">
+    <label>Your Program / Major</label>
+    <select id="majorSelect" onchange="loadFieldScenario()">
+      <option value="">-- Select your program --</option>
+      <option>Administrative Technology</option><option>Agricultural Business and Production Technology</option>
+      <option>Aircraft Maintenance Technology</option><option>Automotive Collision Repair and Refinishing Technology</option>
+      <option>Automotive Technology</option><option>Barbering</option><option>Bookkeeping and Accounting Technology</option>
+      <option>Civil Engineering Technology</option><option>Computer Aided Design Drafting Technology</option>
+      <option>Computerized Machining Technology</option><option>Cosmetology</option>
+      <option>Diesel and On-Site Power Generation Technology</option><option>Early Childhood Care and Education</option>
+      <option>Energy Systems Mechanical Engineering Technology</option><option>Energy Systems Nuclear Operations Technology</option>
+      <option>Health Information Technology</option><option>Hospitality Management</option>
+      <option>Industrial Automation Engineering Technology</option><option>Industrial Cybersecurity Engineering Technology</option>
+      <option>Information Technology Systems</option><option>Interactive Media Design</option>
+      <option>Law Enforcement</option><option>Medical Assisting</option><option>Medical Coding</option>
+      <option>Nuclear Engineering Technology Management</option><option>Occupational Therapy Assistant</option>
+      <option>Paralegal Studies</option><option>Pharmacy Technology</option><option>Physical Therapist Assistant</option>
+      <option>Practical Nursing</option><option>Registered Nurse</option><option>Respiratory Therapy</option>
+      <option>Robotics and Communications Systems Engineering Technology</option><option>Semiconductor Manufacturing Technology</option>
+      <option>Small Business Technology</option><option>START Program</option>
+      <option>Surveying and Geomatics Engineering Technology</option><option>Welding</option><option>Other</option>
+    </select>
+  </div>
+  <div class="field-scenario-card" id="fieldScenarioCard">
+    <div class="field-scenario-eyebrow" id="fieldEyebrow"></div>
+    <div class="field-scenario-text" id="fieldScenarioText"></div>
+    <div class="field-q">
+      <label>Which paradigm lens is being used in this scenario?</label>
+      <div class="field-q-hint">Look at what the person in the scenario is doing. Are they pulling data? Trying to understand someone's experience? Asking who has power? Saying multiple versions of reality are valid?</div>
+      <select id="fq1">
+        <option value="">-- Select a paradigm --</option>
+        <option value="postpositivism">Postpositivism — The Data Lens</option>
+        <option value="interpretivism">Interpretivism — The Meaning Lens</option>
+        <option value="critical">Critical Theory — The Power Lens</option>
+        <option value="postmodern">Postmodernism — The Perspectives Lens</option>
+      </select>
+    </div>
+    <div class="field-q">
+      <label>Why did you choose that paradigm?</label>
+      <div class="field-q-hint">Point to specific details in the scenario. What is the person doing or asking that tells you which lens they are wearing? Use the three pillars if it helps: what do they think is real, how are they trying to learn, and what do they seem to value?</div>
+      <textarea id="fq2" placeholder="Explain your reasoning using specific details from the scenario..."></textarea>
+    </div>
+    <div class="field-q">
+      <label>What would a different paradigm lens reveal that this person might be missing?</label>
+      <div class="field-q-hint">Pick one of the other three paradigms. What would someone wearing that lens see in this exact same situation that the person in the scenario cannot see? Be specific about what gets revealed and what gets overlooked.</div>
+      <textarea id="fq3" placeholder="Choose a different lens and describe what it would show that the current lens misses..."></textarea>
+    </div>
+    <div class="field-q">
+      <label>How does understanding paradigm lenses help you work with people in your field?</label>
+      <div class="field-q-hint">Think about a real situation in your career where two people saw the same thing differently. Or think about a situation you are likely to face. How would knowing someone is wearing a different lens change how you respond to them?</div>
+      <textarea id="fq4" placeholder="Connect this to your own career experience or something you expect to face in your field..."></textarea>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(7)">← Back</button>
+    <button class="btn-primary" onclick="validateField()">Next: Download PDF →</button>
+  </div>
+</div>
+
+<!-- PAGE 9: DOWNLOAD -->
+<div class="page" id="page9">
+  <div class="download-card">
+    <div style="font-size:3rem;margin-bottom:1rem">🕶️</div>
+    <h2>You Made It Through the Lens Lab</h2>
+    <p>Enter your name and download your PDF. Submit it to Canvas. Your field scenario from page 8 is what you will record in your Panopto video — use the scenario, your paradigm identification, and your four answers as your talking points.</p>
+    <input type="text" class="student-name-input" id="studentNameFinal" placeholder="Your full name">
+    <button class="btn-primary" style="width:100%" onclick="downloadPDF()">Download PDF for Submission</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goTo(8)">← Back</button>
+    <span style="color:var(--muted);font-size:0.85rem;cursor:pointer;text-decoration:underline" onclick="goTo(1)">Start over from the beginning</span>
+  </div>
+</div>
+<div class="notif" id="notif"></div>
+
+<script>
+const TOTAL_PAGES=9;
+let currentPage=1;
+const quizAnswers={},quizAnswered={};
+const actDone={};
+
+// ============================================================
+// PILLAR MATCH DATA
+// Each paradigm has 3 chips. Each chip has the phrase, correct pillar,
+// and explanations for ALL THREE choices (correct and both wrong).
+// ============================================================
+const chipData={
+  pp:[
+    {
+      text:"Reality exists independently of us. A weld either holds or it does not. Facts are what they are whether anyone believes in them or not.",
+      correct:"ont",
+      explanations:{
+        ont:{ok:true, msg:"Correct. This is Ontology — what is real. For postpositivism, reality is objective and exists on its own, independent of feelings, opinions, or interpretations. A fact is a fact whether you like it or not."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know — the method we use to discover truth. This phrase is making a claim about what reality IS, not about how we find out about it. That makes it Ontology."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value — what goals and priorities drive the work. This phrase is describing the nature of reality itself, not what the paradigm prioritizes or finds meaningful. That makes it Ontology."}
+      }
+    },
+    {
+      text:"Truth is discovered by measuring outcomes, running controlled tests, and analyzing hard data. Numbers are the most reliable source of knowledge.",
+      correct:"epi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real — the nature of existence. This phrase is describing a method for learning and discovering truth, not making a claim about what exists. That makes it Epistemology."},
+        epi:{ok:true, msg:"Correct. This is Epistemology — how we know. For postpositivism, truth is discovered through measurement, testing, and data analysis. Numbers are trusted over opinions or feelings as the path to knowledge."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value and what goals drive the work. This phrase is describing a way of knowing — a method for finding truth — not a statement of what matters most. That makes it Epistemology."}
+      }
+    },
+    {
+      text:"Efficiency, accuracy, and measurable results matter most. The goal is to predict and control outcomes. Individual feelings are superfluous.",
+      correct:"axi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real — what exists. This phrase is about what the paradigm values and what it is trying to accomplish, not about the nature of reality. That makes it Axiology."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know — the method of discovering truth. This phrase is about goals and values, not about a way of gathering knowledge. That makes it Axiology."},
+        axi:{ok:true, msg:"Correct. This is Axiology — what matters. For postpositivism, what matters most is objectivity, measurable results, and the ability to predict and control. Individual feelings are treated as noise, not information."}
+      }
+    }
+  ],
+  int:[
+    {
+      text:"Reality is co-constructed through the shared experiences, language, and relationships of the people involved. What something means to people is part of what makes it real.",
+      correct:"ont",
+      explanations:{
+        ont:{ok:true, msg:"Correct. This is Ontology — what is real. For interpretivism, reality is not an objective thing sitting out there. It is built through human experience and shared meaning. The story and meaning people construct together is part of what reality IS."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know — the method of discovering truth. This phrase is making a claim about the nature of reality itself — what it is made of — not about how we investigate it. That makes it Ontology."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value. This phrase is describing the nature of reality — what it consists of and how it comes to be — not about what the paradigm prioritizes. That makes it Ontology."}
+      }
+    },
+    {
+      text:"Truth is understood by listening to people's stories, conducting interviews, and interpreting their lived experiences from the inside — not by measuring from a distance.",
+      correct:"epi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real — the nature of existence. This phrase is describing a method for understanding and learning, not making a claim about what reality consists of. That makes it Epistemology."},
+        epi:{ok:true, msg:"Correct. This is Epistemology — how we know. For interpretivism, you learn truth by listening, interviewing, and interpreting from within the situation. The inside view of lived experience is the path to understanding."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value and what goals drive the work. This phrase is describing a way of knowing — a method of discovering truth — not a statement of what the paradigm finds most important. That makes it Epistemology."}
+      }
+    },
+    {
+      text:"Empathy and deep understanding of people's subjective experiences matter most. The goal is rich description and genuine understanding — not prediction and control.",
+      correct:"axi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real. This phrase is about what the paradigm values and what it is trying to accomplish, not about the nature of reality. That makes it Axiology."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know. This phrase is about goals and values — what the paradigm is trying to achieve — not about a method of gathering knowledge. That makes it Axiology."},
+        axi:{ok:true, msg:"Correct. This is Axiology — what matters. For interpretivism, what matters most is empathy, honoring people's subjective experiences, and achieving genuine understanding. The goal is never to control or predict, but to truly understand."}
+      }
+    }
+  ],
+  ct:[
+    {
+      text:"Reality includes hidden power structures shaped by history, society, and culture. What appears natural and fair is often a system built by and for those who already had power.",
+      correct:"ont",
+      explanations:{
+        ont:{ok:true, msg:"Correct. This is Ontology — what is real. For critical theory, reality is not just what we can see or measure. It includes hidden power structures operating beneath the surface. Those structures are as real as anything physical, even when they are invisible."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know — the method of discovering truth. This phrase is making a claim about what reality actually contains — hidden power structures — not about how we investigate it. That makes it Ontology."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value. This phrase is describing the nature of reality — what it is made of — not about what the paradigm prioritizes or is trying to accomplish. That makes it Ontology."}
+      }
+    },
+    {
+      text:"Truth is uncovered by asking who benefits, whose voice is silenced, and exposing what has been made to look natural when it is actually the product of power.",
+      correct:"epi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real — the nature of existence. This phrase is describing a method for uncovering truth — a way of knowing — not a claim about what reality consists of. That makes it Epistemology."},
+        epi:{ok:true, msg:"Correct. This is Epistemology — how we know. For critical theory, truth is discovered by questioning power: asking who benefits, who is silenced, and exposing what has been naturalized. That is the investigative method of the Power Lens."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value. This phrase is describing a method of knowing — how we uncover truth — not a statement of what goals and values drive the work. That makes it Epistemology."}
+      }
+    },
+    {
+      text:"Justice, emancipation, and amplifying marginalized voices matter most. Research and analysis should serve the powerless, not reinforce the systems that oppress them.",
+      correct:"axi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real. This phrase is about what the paradigm values and what it is trying to accomplish, not about the nature of reality or power structures. That makes it Axiology."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know. This phrase is about goals and values — what the paradigm is working toward — not about a method of discovering truth. That makes it Axiology."},
+        axi:{ok:true, msg:"Correct. This is Axiology — what matters. For critical theory, what matters most is justice and emancipation. The entire purpose is to expose hidden oppression and change the structures that marginalize people. Research serves the powerless, not the powerful."}
+      }
+    }
+  ],
+  pm:[
+    {
+      text:"There is no single objective reality. Multiple, competing versions of what is real coexist simultaneously. Reality is fluid and shaped by the position, language, and experience of whoever is looking.",
+      correct:"ont",
+      explanations:{
+        ont:{ok:true, msg:"Correct. This is Ontology — what is real. For postmodernism, there is no singular objective reality waiting to be discovered. Multiple realities coexist at the same time, all equally valid from the position of whoever is experiencing them."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know — the method of discovering truth. This phrase is making a fundamental claim about the nature of reality itself — that it is plural and fragmented — not about how we investigate it. That makes it Ontology."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value. This phrase is describing the nature of reality — what it is and how it works — not about what the paradigm prioritizes or considers meaningful. That makes it Ontology."}
+      }
+    },
+    {
+      text:"There is no single correct way to know truth. Data, stories, intuition, and lived experience are all equally valid. Knowledge is always shaped by the position of the knower.",
+      correct:"epi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real — the nature of existence. This phrase is describing how knowledge works and what counts as valid knowing, not making a claim about the nature of reality itself. That makes it Epistemology."},
+        epi:{ok:true, msg:"Correct. This is Epistemology — how we know. For postmodernism, there is no privileged method of knowing. Data is not more valid than story. Science is not more valid than intuition. All ways of knowing are shaped by who is doing the knowing."},
+        axi:{ok:false, msg:"Not quite. Axiology is about what we value. This phrase is describing how knowledge is obtained and what counts as valid — a way of knowing — not a statement of what goals and values drive the work. That makes it Epistemology."}
+      }
+    },
+    {
+      text:"Plurality and respect for all perspectives matter most. No single view has a monopoly on truth. Your reality is one point of view among many equally valid ones.",
+      correct:"axi",
+      explanations:{
+        ont:{ok:false, msg:"Not quite. Ontology is about what is real. This phrase is about what the paradigm values and considers most important — a statement of priorities — not a claim about the nature of reality. That makes it Axiology."},
+        epi:{ok:false, msg:"Not quite. Epistemology is about how we know. This phrase is about goals and values — what the paradigm is working toward — not about a method of gathering or validating knowledge. That makes it Axiology."},
+        axi:{ok:true, msg:"Correct. This is Axiology — what matters. For postmodernism, what matters most is plurality and equal respect for all perspectives. No single view gets to claim the truth. Recognizing that your own perspective is just one among many valid ones is the core value of the Perspectives Lens."}
+      }
+    }
+  ]
+};
+
+// ============================================================
+// DIG DEEPER DATA — 3 questions per paradigm
+// ============================================================
+const digData={
+  pp:[
+    {
+      q:"The QC engineer starts by pulling inspection logs and running a control chart rather than interviewing the workers about what they think went wrong. What does this tell us about the postpositivist's Ontology — their belief about what reality is?",
+      opts:[
+        "She believes reality is a social construction and the workers' experiences shape what the defects mean",
+        "She believes reality is objective and the truth about the defects exists in measurable data independent of anyone's opinion",
+        "She believes the data and the workers' opinions are equally valid ways of understanding the problem",
+        "She is questioning who has the power to define what counts as a defect in this organization"
+      ],
+      correct:1,
+      fbs:[
+        "Not quite. That describes Interpretivism, not Postpositivism. An interpretivist would prioritize the workers' experiences as the path to understanding. The QC engineer goes straight to data, which tells us she believes the truth about the defects exists independently of what anyone thinks or feels.",
+        "Correct. The QC engineer's first move is to pull the data — not to ask for opinions. This reveals her postpositivist ontology: she believes the problem has an objective reality that exists in the numbers, independent of what any worker thinks happened.",
+        "Not quite. A postpositivist does not treat data and opinions as equally valid. She prioritizes measurable evidence over subjective interpretation. Her approach reveals a belief that objective data is the more reliable path to truth.",
+        "Not quite. That describes Critical Theory, which focuses on power structures. The QC engineer is not questioning who defines the standards — she is measuring outcomes against those standards. Her focus is objective data, not power dynamics."
+      ]
+    },
+    {
+      q:"The engineer identifies that defects spike every Thursday afternoon by running a statistical control chart. What does this method reveal about her Epistemology — how she believes truth is discovered?",
+      opts:[
+        "Truth is discovered by understanding the lived experience of the Thursday afternoon shift workers",
+        "Truth is discovered by questioning which manager designed the Thursday production schedule and why",
+        "Truth is discovered by measuring patterns in data and testing hypotheses against hard evidence",
+        "Truth is discovered by recognizing that different shifts may have different valid interpretations of what a defect is"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Understanding lived experience is the interpretivist method of knowing. The engineer is not interviewing the Thursday workers about how they feel or what they experience. She is running a chart and looking at numerical patterns.",
+        "Not quite. Questioning who designed the schedule and why is a critical theory move — it is asking about power and whose decisions shaped the system. The engineer is not asking those questions. She is identifying a measurable pattern.",
+        "Correct. The control chart is the postpositivist method of knowing in action. She is measuring outcomes across time, identifying a statistically significant pattern, and preparing to test a hypothesis — the calibration check — to see if it resolves the problem. That is how a postpositivist discovers truth.",
+        "Not quite. That describes Postmodernism, which holds that different groups may have equally valid but different interpretations of the same situation. The engineer is not exploring multiple valid perspectives. She is looking for the one objective pattern that explains the spike."
+      ]
+    },
+    {
+      q:"After the calibration check, the engineer measures whether the defect rate drops the following week. What does this final step reveal about the postpositivist's Axiology — what they value most?",
+      opts:[
+        "She values understanding how the Thursday workers feel about the calibration change",
+        "She values exposing whether the calibration standards were set to benefit management at the expense of workers",
+        "She values measurable, verifiable results as the ultimate proof that a solution worked",
+        "She values the recognition that multiple valid interpretations of the defect data exist across different shifts"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. How the workers feel about the change is irrelevant to the postpositivist. What matters is whether the defect rate measurably improved. Feelings are not data.",
+        "Not quite. Questioning whether standards benefit management at the expense of workers is a critical theory concern. The postpositivist is not asking power questions — she is measuring whether her intervention worked.",
+        "Correct. The final measurement step reveals the postpositivist axiology clearly: what matters is verifiable, measurable proof. She does not accept that the fix worked until the data confirms it. Measurable results are the ultimate value.",
+        "Not quite. Multiple valid interpretations across shifts is a postmodern concern. The postpositivist is not exploring plural perspectives — she is measuring a single objective outcome to determine whether the solution succeeded."
+      ]
+    }
+  ],
+  int:[
+    {
+      q:"The social worker calls the client and asks them to walk her through a typical morning instead of just flagging the absences in the system. What does this choice reveal about her Ontology — her belief about what reality is?",
+      opts:[
+        "She believes the reality of the client's situation can be fully captured in the system's absence data",
+        "She believes the client's lived experience of their own daily life is a real and essential part of understanding the situation",
+        "She believes the absence pattern reveals a structural problem with how the appointment system was designed for vulnerable populations",
+        "She believes the absence data and the client's story are both equally true and neither one is more valid"
+      ],
+      correct:1,
+      fbs:[
+        "Not quite. If she believed the absence data captured the full reality, she would have stayed in the system. The fact that she picks up the phone and asks about the client's morning tells us she believes the data is incomplete — that the client's lived experience is a real part of what is happening.",
+        "Correct. The social worker's decision to ask about the morning reveals her interpretivist ontology: she believes the client's subjective experience of their own daily life is a real and essential part of understanding the situation. The data does not capture that reality. The conversation does.",
+        "Not quite. Noticing that the appointment system may be poorly designed for vulnerable populations is a critical theory observation. The social worker is not questioning the system's design — she is trying to understand this specific client's specific experience.",
+        "Not quite. Postmodernism holds that multiple perspectives coexist with equal validity. The social worker is not exploring multiple equally valid versions of the situation — she is specifically trying to understand the client's lived reality as the key to solving the problem."
+      ]
+    },
+    {
+      q:"The social worker asks the client to describe a typical morning in their own words. What does this specific approach reveal about her Epistemology — how she believes truth is discovered?",
+      opts:[
+        "She believes truth is found by measuring how many appointments the client missed and calculating the percentage",
+        "She believes truth is discovered by questioning who designed the appointment scheduling system and whose needs it serves",
+        "She believes truth is understood by listening to and interpreting the client's lived experience from their own perspective",
+        "She believes the client's story and the system data are equally unreliable and truth requires both"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Measuring missed appointments and calculating percentages is the postpositivist method. The social worker is doing something different: she is asking the client to narrate their own life. Her method of knowing is interpretive, not quantitative.",
+        "Not quite. Questioning who designed the scheduling system and whose needs it serves is a critical theory method — it is asking about power. The social worker is focused on understanding this client's specific experience, not on analyzing the system's structural design.",
+        "Correct. The social worker discovers truth by listening to and interpreting the client's own account of their life. That is the interpretivist method: knowledge comes from inside the lived experience, told in the client's own words, not from data measured at a distance.",
+        "Not quite. The social worker is not treating the data and the story as equally unreliable. She is treating the client's lived account as the primary source of truth about this situation. The absence data told her something was wrong. The conversation tells her what is actually happening."
+      ]
+    },
+    {
+      q:"When the social worker learns about the night shift schedule, she has what she needed to understand the absences. What does this outcome reveal about the interpretivist's Axiology — what they value most?",
+      opts:[
+        "She values the ability to predict and control the client's appointment attendance going forward",
+        "She values understanding the client's subjective experience of their own life as the real path to helping them",
+        "She values exposing the structural inequality built into how the appointment system schedules clients who work non-standard hours",
+        "She values recognizing that the client, the system administrator, and the social worker all have equally valid but different versions of why the absences happened"
+      ],
+      correct:1,
+      fbs:[
+        "Not quite. Predicting and controlling outcomes is the postpositivist value. The social worker is not trying to set up a behavior modification plan. She is trying to understand what is happening in this person's life so she can actually help them.",
+        "Correct. The social worker's entire approach reveals what interpretivism values: understanding the client's subjective experience of their own reality. The lived experience — working until 6 AM, being expected at 8 AM — was the truth the data could not show. That is what she valued finding.",
+        "Not quite. Exposing structural inequality in the scheduling system is a critical theory concern. The social worker is not focused on the system's design — she is focused on understanding this specific client's specific situation.",
+        "Not quite. Recognizing multiple equally valid perspectives is postmodern. The social worker is not treating all perspectives as equally valid — she is specifically centering the client's lived experience as the key to understanding."
+      ]
+    }
+  ],
+  ct:[
+    {
+      q:"The hospital administrator notices the complaint score gap and immediately asks: who designed this system, and whose experience did they prioritize when they built it? What does this question reveal about her Ontology — her belief about what reality is?",
+      opts:[
+        "She believes the complaint score gap is a measurable fact that can be explained through data analysis",
+        "She believes the gap reflects how each patient personally experienced and interpreted their care",
+        "She believes the gap reflects hidden structural inequalities built into how the system was designed and resourced",
+        "She believes different patients and staff have equally valid but different realities about what the care experience means"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Treating the gap as a measurable fact to be explained through data is the postpositivist approach. The administrator is not stopping at the data — she is asking about the hidden structural causes beneath it. That reveals a critical theory ontology.",
+        "Not quite. Focusing on how each patient personally experienced and interpreted their care is the interpretivist approach. The administrator is not trying to understand individual patient experiences — she is asking who designed the system and what structural inequalities it contains.",
+        "Correct. The administrator's question — who designed this system and whose experience did they prioritize — reveals her critical theory ontology. She believes the complaint gap reflects real structural inequalities built into the system's design, not just measurable variation or individual perception differences.",
+        "Not quite. Treating different experiences as equally valid realities is the postmodern view. The administrator is not exploring multiple valid perspectives — she is asking a specific power question about who the system was built to serve and who it fails."
+      ]
+    },
+    {
+      q:"The administrator investigates staffing ratios, resources, and cultural competency training across units. What does this method of investigation reveal about her Epistemology — how she believes truth is discovered?",
+      opts:[
+        "Truth is discovered by measuring patient satisfaction scores and comparing them statistically across units",
+        "Truth is discovered by interviewing individual patients to understand their subjective experience of care",
+        "Truth is discovered by examining patterns of resource allocation and asking who benefits from how the system is structured",
+        "Truth is discovered by recognizing that all units provide their own equally valid version of quality care"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Measuring and comparing statistics is the postpositivist method. The administrator has already seen the data. She is now asking a different kind of question — about who got the resources and who did not — which is the critical theory method of knowing.",
+        "Not quite. Interviewing individual patients about their subjective experience is the interpretivist method. The administrator is not focused on individual stories — she is investigating the structural allocation of resources across units.",
+        "Correct. The administrator's investigation of staffing ratios and training reveals the critical theory method: truth is discovered by examining who gets resources and who does not, and asking whose interests the structure serves. That is power analysis, not data analysis or empathy.",
+        "Not quite. Recognizing that all units provide equally valid versions of care is a postmodern move. The administrator is not exploring multiple valid perspectives — she is investigating structural inequality in how the system distributes its resources."
+      ]
+    },
+    {
+      q:"After identifying the structural inequalities, what does critical theory say the administrator should do — and what does that reveal about its Axiology?",
+      opts:[
+        "Document the findings in a report and monitor the scores over time to see if they improve on their own",
+        "Interview the patients in the lower-scoring area to deeply understand their personal care experiences",
+        "Expose the structural inequalities and push for changes that redistribute resources to better serve the patients who have been systematically underserved",
+        "Recognize that both service areas have valid but different care cultures that should be respected equally"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Documenting findings and monitoring over time is the postpositivist next step — describe, measure, and wait for data to show change. Critical theory does not stop at description. Its axiology demands action toward justice.",
+        "Not quite. Deeply understanding individual patient experiences is the interpretivist next step. Critical theory has already identified the structural cause. The next move is not more empathetic listening — it is action to change the structure.",
+        "Correct. Critical theory's axiology is justice and emancipation. Once the structural inequality is identified, the obligation is to expose it and change it so that resources are redistributed to serve those who have been failed by the system. Description is not the goal — change is.",
+        "Not quite. Respecting different care cultures as equally valid is a postmodern move. Critical theory does not accept structural inequality as a valid cultural difference to be respected. It identifies it as an injustice to be corrected."
+      ]
+    }
+  ],
+  pm:[
+    {
+      q:"All three nurses read the same chart note and experience it completely differently. What does this tell us about the postmodernist's Ontology — their belief about what reality is?",
+      opts:[
+        "One of the nurses has the correct interpretation and the other two are misreading the note",
+        "The chart note has a single objective meaning that can be determined by reviewing the clinical facts",
+        "Multiple, equally real versions of what the note means coexist simultaneously based on each reader's position and role",
+        "The difference in interpretation shows that the note was poorly written and needs to be revised"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Postmodernism rejects the idea that one interpretation is correct and the others are wrong. All three nurses are reading the same document from their own legitimate positions, and all three experiences are equally real. There is no correct reading to identify.",
+        "Not quite. The idea that a document has a single objective meaning that can be recovered through careful analysis is the postpositivist view. Postmodernism says meaning is not fixed in the text — it is produced by whoever is reading it, from their particular position.",
+        "Correct. This is postmodern ontology: multiple, competing realities coexist simultaneously. All three nurses' experiences of the chart note are equally real from where they are standing. The day nurse's clinical uncertainty is as real as the night nurse's sense of completeness. Reality is plural.",
+        "Not quite. That framing assumes the problem is in the writing and that a better-written note would produce a single shared understanding. Postmodernism says the difference in reading is not a writing problem — it is the nature of how meaning works. Multiple readings would occur with any document."
+      ]
+    },
+    {
+      q:"Each nurse's interpretation of the chart note is shaped by their role, their clinical concerns, and their position in the organization. What does this reveal about the postmodernist's Epistemology — how they understand the nature of knowledge?",
+      opts:[
+        "Knowledge about the chart note is most reliable when it comes from the nurse with the most clinical experience",
+        "Knowledge about the chart note is most reliable when it is based on the documented clinical facts in the record",
+        "All knowledge is shaped by the position of the knower — the night nurse, day nurse, and charge nurse each know something real and valid from where they stand",
+        "The charge nurse's administrative perspective reveals a hidden power dynamic that explains why the note will generate a quality flag"
+      ],
+      correct:2,
+      fbs:[
+        "Not quite. Privileging the most experienced nurse's reading assumes a hierarchy of knowledge — that some ways of knowing are more valid than others. Postmodernism rejects that hierarchy. All three nurses' positions produce legitimate knowledge.",
+        "Not quite. Treating the documented clinical facts as the most reliable source of knowledge is the postpositivist view. Postmodernism says even the 'facts' in a document are interpreted differently depending on who reads them and from what position.",
+        "Correct. This is postmodern epistemology: knowledge is always shaped by the position of the knower. The night nurse knows from the position of clinical documentation. The day nurse knows from the position of clinical handoff. The charge nurse knows from the position of quality oversight. All three are legitimate and real.",
+        "Not quite. Noticing that the charge nurse's position reveals a power dynamic is a critical theory move — it is asking about institutional power. Postmodernism is not primarily interested in power analysis. It is interested in how multiple valid realities coexist from different positions."
+      ]
+    },
+    {
+      q:"The three nurses reading the same chart note each experience it as something different and completely real from where they stand. What does a postmodernist say we should do with those three competing realities?",
+      opts:[
+        "Determine which nurse's reading is most accurate by reviewing the clinical facts in the note and declaring one interpretation correct",
+        "Accept that all three readings coexist as equally real and valid — no single interpretation has authority over the others, and that plurality is itself the truth of the situation",
+        "Understand each nurse's individual experience of reading the note so we can build empathy across the team",
+        "Identify which nurse has institutional power over the note's meaning and examine how that power shaped the other two readings"
+      ],
+      correct:1,
+      fbs:[
+        "Not quite. Reviewing clinical facts to declare one reading correct is a postpositivist move — it assumes an objective truth exists in the text waiting to be found. Postmodernism rejects that assumption. There is no single correct reading to find. The three realities coexist without one winning.",
+        "Correct. A postmodernist says the three competing readings are not a problem to resolve — they are the truth of the situation. Meaning is produced by whoever is reading, from their particular position. All three readings are equally real and valid. Plurality is not a failure of communication. It is how meaning actually works.",
+        "Not quite. Focusing on understanding each nurse's individual experience and building empathy is the interpretivist move. Interpretivism wants to walk in each person's shoes. Postmodernism is making a broader claim: that no single reading of a text has more authority than any other, regardless of who holds it.",
+        "Not quite. Examining which nurse has institutional power over the note's meaning and how that shaped the others is a critical theory move. Critical theory asks who has power and who is marginalized. Postmodernism is not primarily asking about power — it is saying that meaning is inherently plural and no position produces the definitive reading."
+      ]
+    }
+  ]
+};
+
+const paradigmNames={postpositivism:"Postpositivism",interpretivism:"Interpretivism",critical:"Critical Theory",postmodern:"Postmodernism"};
+const paradigmEmojis={postpositivism:"🔵",interpretivism:"🟡",critical:"🔴",postmodern:"🟣"};
+const prefixParadigm={pp:'postpositivism',int:'interpretivism',ct:'critical',pm:'postmodern'};
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function buildSteps(){
+  const bar=document.getElementById('stepsBar');
+  bar.innerHTML='';
+  for(let i=1;i<=TOTAL_PAGES;i++){
+    const s=document.createElement('div');
+    s.className='step'+(i===currentPage?' active':(i<currentPage?' done':''));
+    bar.appendChild(s);
+  }
+}
+
+function goTo(n){
+  if(n<1||n>TOTAL_PAGES)return;
+  document.getElementById('page'+currentPage).classList.remove('active');
+  currentPage=n;
+  document.getElementById('page'+n).classList.add('active');
+  document.getElementById('pageIndicator').textContent=n+' of '+TOTAL_PAGES;
+  buildSteps();
+  window.scrollTo(0,0);
+  updateGlasses(n);
+  const pmap={1:'pp',2:'int',3:'ct',4:'pm'};
+  if(pmap[n])initPage(pmap[n]);
+  if(n===5)buildQuiz();
+  if(n===6)buildRecap();
+  if(n===7)populateIYW();
+}
+
+function updateGlasses(n){
+  const g=document.getElementById('hGlasses');
+  const f={1:'hue-rotate(200deg) saturate(2)',2:'hue-rotate(30deg) saturate(2)',3:'hue-rotate(320deg) saturate(2)',4:'hue-rotate(260deg) saturate(2)'};
+  g.style.filter=f[n]||'';
+}
+
+// ============================================================
+// INIT PAGE ACTIVITIES
+// ============================================================
+const pageInited={};
+function initPage(prefix){
+  if(pageInited[prefix])return;
+  pageInited[prefix]=true;
+  buildChips(prefix);
+  buildMQ2(prefix);
+}
+
+// ============================================================
+// ACTIVITY 1: PILLAR MATCH
+// ============================================================
+const chipState={};
+function buildChips(prefix){
+  const container=document.getElementById(prefix+'-chips');
+  if(!container)return;
+  chipState[prefix]={correct:0,total:chipData[prefix].length};
+  const shuffled=[...chipData[prefix]].sort(()=>Math.random()-0.5);  shuffled.forEach((chip,i)=>{
+    const id=prefix+'-chip-'+i;
+    const row=document.createElement('div');
+    row.className='chip-row';
+    row.id=id+'-row';
+    const txt=document.createElement('div');
+    txt.className='chip-text';
+    txt.textContent=chip.text;
+    const btns=document.createElement('div');
+    btns.className='chip-buttons';
+    btns.id=id+'-btns';
+    ['ont','epi','axi'].forEach(p=>{
+      const labels={ont:'Ontology',epi:'Epistemology',axi:'Axiology'};
+      const btn=document.createElement('button');
+      btn.className='chip-btn';
+      btn.textContent=labels[p];
+      btn.id=id+'-btn-'+p;
+      btn.onclick=()=>checkChip(prefix,i,chip,p,id);
+      btns.appendChild(btn);
+    });
+    const fb=document.createElement('div');
+    fb.className='chip-fb';
+    fb.id=id+'-fb';
+    const redo=document.createElement('button');
+    redo.className='redo-btn';
+    redo.textContent='Try again';
+    redo.id=id+'-redo';
+    redo.onclick=()=>resetChip(prefix,i,chip,id);
+    row.appendChild(txt);
+    row.appendChild(btns);
+    row.appendChild(fb);
+    row.appendChild(redo);
+    container.appendChild(row);
+    // store chip data reference
+    row.dataset.chipIdx=i;
+    row.dataset.chipCorrect=chip.correct;
+  });
+}
+
+function checkChip(prefix,idx,chip,chosen,id){
+  const isCorrect=chosen===chip.correct;
+  // Disable all buttons for this chip
+  ['ont','epi','axi'].forEach(p=>{
+    const b=document.getElementById(id+'-btn-'+p);
+    if(b)b.disabled=true;
+  });
+  const fb=document.getElementById(id+'-fb');
+  const redo=document.getElementById(id+'-redo');
+  const row=document.getElementById(id+'-row');
+  const exp=chip.explanations[chosen];
+  fb.innerHTML='<strong>'+(isCorrect?'Correct!':'Not quite.')+' </strong>'+exp.msg;
+  fb.className='chip-fb show '+(isCorrect?'correct':'wrong');
+  if(isCorrect){
+    row.classList.add('locked-correct');
+    redo.classList.remove('show');
+    chipState[prefix].correct=(chipState[prefix].correct||0)+1;
+    if(chipState[prefix].correct>=chipState[prefix].total){
+      actDone[prefix+'_chips']=true;
+      checkUnlock(prefix);
+    }
+  } else {
+    redo.classList.add('show');
+  }
+}
+
+function resetChip(prefix,idx,chip,id){
+  ['ont','epi','axi'].forEach(p=>{
+    const b=document.getElementById(id+'-btn-'+p);
+    if(b)b.disabled=false;
+  });
+  const fb=document.getElementById(id+'-fb');
+  fb.className='chip-fb';
+  fb.textContent='';
+  document.getElementById(id+'-redo').classList.remove('show');
+  document.getElementById(id+'-row').classList.remove('locked-correct');
+  // Remove from correct count if it was previously correct
+  // (can only redo wrong ones so this is safe, but decrement if somehow called)
+}
+
+// ============================================================
+// ACTIVITY 2: DIG DEEPER
+// ============================================================
+const mq2State={};
+function buildMQ2(prefix){
+  const container=document.getElementById(prefix+'-mq2');
+  if(!container)return;
+  mq2State[prefix]={done:[],shuffledCorrect:[]};
+  const qs=digData[prefix];
+  qs.forEach((q,qi)=>{
+    mq2State[prefix].done.push(false);
+    // Shuffle options, tracking which shuffled index is now correct
+    const indices=[0,1,2,3].sort(()=>Math.random()-0.5);
+    const shuffledCorrect=indices.indexOf(q.correct);
+    mq2State[prefix].shuffledCorrect.push(shuffledCorrect);
+
+    const block=document.createElement('div');
+    block.className='mq2-block'+(qi>0?' locked':'');
+    block.id=prefix+'-mq2-block-'+qi;
+    const num=document.createElement('div');
+    num.className='mq2-q-num';
+    num.textContent='Question '+(qi+1)+' of '+qs.length;
+    const qtxt=document.createElement('div');
+    qtxt.className='mq2-q-text';
+    qtxt.textContent=q.q;
+    const opts=document.createElement('div');
+    opts.className='mq2-opts';
+    indices.forEach((origIdx,newPos)=>{
+      const btn=document.createElement('button');
+      btn.className='mq2-opt';
+      btn.textContent=q.opts[origIdx];
+      btn.id=prefix+'-mq2-opt-'+qi+'-'+newPos;
+      btn.dataset.origIdx=origIdx;
+      btn.onclick=()=>answerMQ2(prefix,qi,newPos,origIdx,q);
+      opts.appendChild(btn);
+    });
+    const fb=document.createElement('div');
+    fb.className='mq2-fb';
+    fb.id=prefix+'-mq2-fb-'+qi;
+    const retry=document.createElement('button');
+    retry.className='try-again-btn';
+    retry.textContent='Try again';
+    retry.id=prefix+'-mq2-retry-'+qi;
+    retry.onclick=()=>retryMQ2(prefix,qi,q,indices);
+    block.appendChild(num);
+    block.appendChild(qtxt);
+    block.appendChild(opts);
+    block.appendChild(fb);
+    block.appendChild(retry);
+    container.appendChild(block);
+  });
+}
+
+function answerMQ2(prefix,qi,chosenPos,chosenOrigIdx,q){
+  const isCorrect=chosenOrigIdx===q.correct;
+  // Disable all options
+  for(let pos=0;pos<4;pos++){
+    const btn=document.getElementById(prefix+'-mq2-opt-'+qi+'-'+pos);
+    if(btn){
+      btn.disabled=true;
+      if(pos===chosenPos)btn.classList.add(isCorrect?'opt-correct':'opt-wrong');
+    }
+  }
+  const fb=document.getElementById(prefix+'-mq2-fb-'+qi);
+  const retry=document.getElementById(prefix+'-mq2-retry-'+qi);
+  fb.innerHTML='<strong>'+(isCorrect?'Correct!':'Not quite.')+' </strong>'+q.fbs[chosenOrigIdx];
+  fb.className='mq2-fb show '+(isCorrect?'correct':'wrong');
+  if(isCorrect){
+    retry.classList.remove('show');
+    mq2State[prefix].done[qi]=true;
+    const nextBlock=document.getElementById(prefix+'-mq2-block-'+(qi+1));
+    if(nextBlock)nextBlock.classList.remove('locked');
+    if(mq2State[prefix].done.every(d=>d)){
+      actDone[prefix+'_mq2']=true;
+      checkUnlock(prefix);
+    }
+  } else {
+    retry.classList.add('show');
+  }
+}
+
+function retryMQ2(prefix,qi,q,indices){
+  for(let pos=0;pos<4;pos++){
+    const btn=document.getElementById(prefix+'-mq2-opt-'+qi+'-'+pos);
+    if(btn){btn.disabled=false;btn.classList.remove('opt-correct','opt-wrong');}
+  }
+  const fb=document.getElementById(prefix+'-mq2-fb-'+qi);
+  fb.className='mq2-fb';
+  fb.textContent='';
+  document.getElementById(prefix+'-mq2-retry-'+qi).classList.remove('show');
+}
+
+// ============================================================
+// ACTIVITY 3: FINISH THE SENTENCE
+// ============================================================
+function checkFTS(inputId,wcId,unlockId,prefix,min){
+  const words=document.getElementById(inputId).value.trim().split(/\s+/).filter(w=>w.length>0).length;
+  document.getElementById(wcId).textContent=words+' word'+(words===1?'':'s');
+  const unlock=document.getElementById(unlockId);
+  if(words>=min){
+    unlock.classList.add('show');
+    actDone[prefix+'_fts']=true;
+  } else {
+    unlock.classList.remove('show');
+    actDone[prefix+'_fts']=false;
+  }
+  checkUnlock(prefix);
+}
+
+function toggleHint(id){document.getElementById(id)?.classList.toggle('show')}
+
+// ============================================================
+// PAGE UNLOCK
+// ============================================================
+function checkUnlock(prefix){
+  if(actDone[prefix+'_chips']&&actDone[prefix+'_mq2']&&actDone[prefix+'_fts']){
+    const btn=document.getElementById(prefix+'-next-btn');
+    const msg=document.getElementById(prefix+'-lock-msg');
+    if(btn)btn.disabled=false;
+    if(msg)msg.style.display='none';
+  }
+}
+
+// ============================================================
+// QUIZ (PAGE 5)
+// ============================================================
+const quizScenarios=[
+  {text:"After someone leaves the group chat, Maya pulls up the message history. She counts exactly 14 messages sent before the exit, tracks the timestamps, and notes the average response time dropped from 4 minutes to 22 minutes over the last three days. She concludes something changed in the group dynamic based on measurable patterns.",answer:"postpositivism",
+   correct:"Correct. Maya is running a postpositivist analysis. She is not asking what the messages meant or who has power. She wants objective, measurable data to identify a pattern. That is the Data Lens.",
+   wrong:"Not quite. Maya is ignoring feelings and meaning entirely. She is only looking at numbers: message counts, timestamps, response times. That is postpositivism. No feelings, just facts.",
+   hint:"Is this person measuring something, understanding someone's experience, questioning power, or showing that multiple realities exist?"},
+  {text:"Derrick gets cut off in traffic. Instead of honking, he pauses and thinks: that driver looked stressed. Maybe they are running late for something that really matters to them. He gives them the benefit of the doubt and wonders what their morning has been like.",answer:"interpretivism",
+   correct:"Correct. Derrick is wearing the interpretivist lens. He is not calculating speed and distance. He is trying to understand the human experience behind the action. Walk in their shoes.",
+   wrong:"Not quite. Derrick is not measuring anything and not asking who has power on the road. He is asking what the other driver's story might be. That is interpretivism. Reality is a shared story.",
+   hint:"Is Derrick measuring something? Questioning power? Or trying to understand what life feels like for that other driver?"},
+  {text:"During a team meeting, Aaliyah notices that whenever Marcus speaks, everyone nods and writes things down. When she makes the exact same point ten minutes later, people keep typing and nobody responds. She starts wondering: who decided Marcus gets to be the voice of authority here, and what does this group do to people whose ideas are systematically ignored?",answer:"critical",
+   correct:"Correct. Aaliyah is wearing the critical theory lens. She is not measuring productivity or trying to understand Marcus's feelings. She is asking who has power and whose voice gets erased.",
+   wrong:"Not quite. Aaliyah is not analyzing data and not trying to understand Marcus's feelings. She is asking who has power and why. That is critical theory.",
+   hint:"Is Aaliyah measuring something? Understanding someone's feelings? Or asking who benefits from the way this situation is structured?"},
+  {text:"Someone sends a thumbs up emoji in the group chat. Half the group thinks it means great, moving on. The other half thinks it is passive aggressive. Meanwhile the person who sent it was just confirming they saw the message while driving. Three people. Same emoji. Three completely different realities.",answer:"postmodern",
+   correct:"Correct. This is postmodernism. There is no single correct meaning of the thumbs up. Each person's reality is valid from where they are standing. Multiple realities at once.",
+   wrong:"Not quite. Nobody is measuring data, understanding one person's feelings, or asking who has power. Three people are having three completely different experiences of the same symbol. No single truth. That is postmodernism.",
+   hint:"Is anyone measuring something? Understanding one person? Asking about power? Or are there multiple equally valid realities happening simultaneously?"},
+  {text:"Taylor gets a 78 on a group project. Taylor immediately looks up the rubric, calculates the exact points lost on each section, and emails the professor asking for a breakdown of where specifically the points were deducted and what the grading criteria were for each category.",answer:"postpositivism",
+   correct:"Correct. Taylor is operating from a postpositivist lens. The grade is an objective number and Taylor wants the measurable evidence behind it. No feelings, just data and criteria.",
+   wrong:"Not quite. Taylor is not asking about the professor's experience or whether the grading system is fair. Taylor wants numbers and criteria. That is postpositivism.",
+   hint:"What is Taylor focused on: the numbers and criteria, the professor's experience, the fairness of the system, or multiple valid readings of the grade?"},
+  {text:"Jordan is analyzing why a new software system failed at her company. She interviews employees at every level: the frontline workers who hated using it, the middle managers who felt pressured to enforce it, and the executives who never saw the pushback coming. She tries to understand the lived experience of each group and how they made sense of the rollout.",answer:"interpretivism",
+   correct:"Correct. Jordan is using the interpretivist lens. She is not pulling usage statistics or looking at power dynamics. She is trying to understand how each group experienced the rollout and what meaning they made of it.",
+   wrong:"Not quite. Jordan is not pulling data reports and not asking who had power. She is sitting with people trying to understand their lived experience. That is interpretivism.",
+   hint:"Jordan is interviewing people. What is she trying to get from those interviews: numbers, lived experience, power information, or multiple valid perspectives?"},
+  {text:"Carlos is listening to his company's all-hands meeting. The CEO says the new productivity initiative is about what is best for the whole team. Carlos thinks: who defined best? Whose priorities shaped this initiative? Who benefits from employees working faster, and who absorbs the cost of that pressure?",answer:"critical",
+   correct:"Correct. Carlos is wearing the critical theory lens. He is asking whose interests are being presented as everyone's interests. That is what critical theorists do: expose how dominant goals get dressed up as universal goods.",
+   wrong:"Not quite. Carlos is not analyzing productivity metrics and not trying to understand the CEO's feelings. He is asking who benefits and who pays the cost. That is critical theory.",
+   hint:"Carlos is not measuring anything and not trying to understand how the CEO feels. He is asking a specific question about power and who benefits. Which lens focuses on that?"},
+  {text:"Priya and Devon both read the same dress code policy at work. Devon sees a straightforward set of rules that apply equally to everyone. Priya thinks: this policy was written by someone who had a specific kind of person in mind, and that person is not me. The same sentence means something completely different depending on who you are when you read it.",answer:"postmodern",
+   correct:"Correct. Priya is using the postmodern lens. There is no single objective reading of the policy. The same words mean something entirely different depending on your position, identity, and experience.",
+   wrong:"Not quite. Priya is not measuring compliance data and not asking who wrote the policy to serve their interests. She is saying the document has no single fixed meaning. Different people, different realities. That is postmodernism.",
+   hint:"Devon and Priya are reading the same document and having completely different experiences. Is that about data, feelings, power, or multiple valid realities coexisting?"}
+];
+
+let quizBuilt=false;
+let shuffledQuizScenarios=[];
+function buildQuiz(){
+  if(quizBuilt)return;
+  quizBuilt=true;
+  // Shuffle scenarios so they never go in paradigm order
+  shuffledQuizScenarios=[...quizScenarios].sort(()=>Math.random()-0.5);
+  const container=document.getElementById('quizContainer');
+  container.innerHTML='';
+  shuffledQuizScenarios.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='quiz-card';
+    div.id='qcard'+i;
+    div.innerHTML=`<div class="quiz-eyebrow">Scenario ${i+1} of 8</div>
+    <div class="quiz-scenario">${s.text}</div>
+    <div class="quiz-hint-bar"><button class="quiz-hint-pill" onclick="toggleQuizHint(${i})">💡 Need a hint?</button></div>
+    <div class="quiz-hint-text" id="qhint${i}">${s.hint}</div>
+    <div class="quiz-buttons">
+      ${['postpositivism','interpretivism','critical','postmodern'].map(p=>`
+        <button class="quiz-btn" onclick="answerQuiz(${i},'${p}')" id="qb${i}_${p}">
+          ${paradigmEmojis[p]} ${paradigmNames[p]}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="qfb${i}"></div>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleQuizHint(i){document.getElementById('qhint'+i)?.classList.toggle('show')}
+
+function answerQuiz(idx,choice){
+  if(quizAnswered[idx])return;
+  quizAnswered[idx]=true;
+  quizAnswers[idx]=choice;
+  const s=shuffledQuizScenarios[idx];
+  const correct=choice===s.answer;
+  document.getElementById('qcard'+idx).classList.add(correct?'correct':'wrong');
+  ['postpositivism','interpretivism','critical','postmodern'].forEach(p=>{
+    const btn=document.getElementById('qb'+idx+'_'+p);
+    btn.disabled=true;
+    if(p===choice)btn.classList.add(correct?'sel-correct':'sel-wrong');
+    if(!correct&&p===s.answer)btn.classList.add('reveal');
+  });
+  const fb=document.getElementById('qfb'+idx);
+  fb.className='quiz-feedback '+(correct?'correct':'wrong');
+  fb.innerHTML=`<strong>${correct?'Correct!':'Not quite.'}</strong> ${correct?s.correct:s.wrong}`;
+  if(Object.keys(quizAnswered).length===shuffledQuizScenarios.length){
+    document.getElementById('quizNextRow').style.display='flex';
+  }
+}
+
+function buildRecap(){
+  const total=shuffledQuizScenarios.length;
+  const correct=Object.values(quizAnswers).filter((a,i)=>a===shuffledQuizScenarios[i].answer).length;
+  document.getElementById('recapScoreNum').textContent=correct+'/'+total;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('recapScoreLabel').textContent=
+    pct===100?'Perfect. Every lens clicked.':
+    pct>=75?'Strong work. Review what you missed below before moving on.':
+    pct>=50?'Getting there. Read the explanations carefully before continuing.':
+    'Go back and review the paradigm pages before moving on.';
+  const container=document.getElementById('recapContainer');
+  container.innerHTML='';
+  shuffledQuizScenarios.forEach((s,i)=>{
+    const chosen=quizAnswers[i];
+    const isC=chosen===s.answer;
+    const div=document.createElement('div');
+    div.className='recap-item '+(isC?'correct-item':'wrong-item');
+    div.innerHTML=`<div class="recap-q-label">Scenario ${i+1}</div>
+    <div class="recap-scenario-preview">${s.text.substring(0,160)}...</div>
+    <div class="recap-tags">
+      <span class="recap-tag ${isC?'tag-ok':'tag-ng'}">${isC?'Correct':'Incorrect'}</span>
+      ${!isC?`<span class="recap-tag tag-ng">You chose: ${paradigmNames[chosen]||'N/A'}</span>`:''}
+      <span class="recap-tag tag-ans">Answer: ${paradigmNames[s.answer]}</span>
+    </div>
+    <div class="recap-explanation">${isC?s.correct:s.wrong}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function populateIYW(){
+  const sources=[
+    {ftsId:'pp-fts', iywId:'iyw1'},
+    {ftsId:'int-fts', iywId:'iyw2'},
+    {ftsId:'ct-fts', iywId:'iyw3'},
+    {ftsId:'pm-fts', iywId:'iyw4'}
+  ];
+  sources.forEach(s=>{
+    const input=document.getElementById(s.ftsId);
+    const target=document.getElementById(s.iywId);
+    if(!input||!target)return;
+    // Only pre-populate if the iyw textarea is still empty (don't overwrite revisions)
+    if(!target.value&&input.value.trim()){
+      target.value=input.value.trim();
+    }
+  });
+}
+
+// ============================================================
+// FIELD SCENARIOS (condensed — same as before)
+// ============================================================
+const fieldScenarios={
+  "Welding":[{paradigm:"postpositivism",eyebrow:"Welding — The Data Lens",text:"A weld inspector at a fabrication shop measures three welds that just came off the line. Two pass the visual and dimensional checks. The third measures 2mm short of the required throat dimension and shows porosity under the dye penetrant test. The inspector marks it as reject and documents the specific measurements that failed against the AWS D1.1 standard. The welder argues the weld looks fine and has held up in the field before. The inspector says the numbers are what they are."},{paradigm:"interpretivism",eyebrow:"Welding — The Meaning Lens",text:"A journeyman welder is struggling with a new procedure and keeps grinding out his welds even when the visual looks acceptable. Instead of telling him to speed up, the supervisor pulls him aside and asks what is going on. The welder explains he was taught by an old-timer who drilled into him that you never leave a weld you are not proud of, and that standard feels in conflict with the production pressure. The supervisor wants to understand what welding quality means to this person before deciding how to respond."}],
+  "Automotive Technology":[{paradigm:"interpretivism",eyebrow:"Automotive Technology — The Meaning Lens",text:"A customer brings in a vehicle with an intermittent stall. The tech pulls the codes: nothing stored. The tech hooks up a scanner: no live data issues. Instead of clearing it and sending it back, this tech calls the customer and spends fifteen minutes asking exactly what happens right before it stalls, whether it is worse hot or cold, and what the customer was doing the moment it started. The tech wants to understand the customer's experience of the problem, not just the data."},{paradigm:"critical",eyebrow:"Automotive Technology — The Power Lens",text:"A senior tech at a dealership notices that the flat rate pay system consistently benefits the techs who get the gravy jobs: the big warranty repairs and easy replacements. The newer techs, especially those not friends with the service writer, get stuck with diagnostic work that pays two hours flat rate for five hours of real time. The senior tech starts asking: who decides which jobs go to which technicians, and who benefits from the way this system is set up?"}],
+  "Automotive Collision Repair and Refinishing Technology":[{paradigm:"postpositivism",eyebrow:"Collision Repair — The Data Lens",text:"An estimator writes a repair plan for a rear-ended vehicle. She pulls the OEM repair procedures, measures the frame with the laser system, and documents every structural deviation against the factory spec. The insurance adjuster pushes back on three line items. The estimator pulls up the exact millimeter measurements and the OEM documentation and says: these numbers tell me what needs to happen."},{paradigm:"postmodern",eyebrow:"Collision Repair — The Perspectives Lens",text:"Three people look at the same vehicle after a fender bender. The owner sees a car that is completely ruined. The insurance adjuster sees a straightforward cosmetic repair. The tech sees a quarter panel that needs to come off because the inner structure is tweaked in a way that will not show up in photos. The damage report, the estimate, and the repair plan all look completely different depending on whose eyes you are looking through."}],
+  "Aircraft Maintenance Technology":[{paradigm:"postpositivism",eyebrow:"Aircraft Maintenance — The Data Lens",text:"An AMT finds a crack in the exhaust manifold during a 100-hour inspection. He measures it at 0.7 inches and consults the structural repair manual. The SRM specifies that any crack exceeding 0.5 inches requires part replacement before return to service. The pilot asks if it is really that bad. The AMT says the number is 0.7. The limit is 0.5. The aircraft is grounded."},{paradigm:"critical",eyebrow:"Aircraft Maintenance — The Power Lens",text:"A newly certificated AMT notices that when she raises a safety concern in the maintenance log, the chief mechanic signs off and moves on without discussion. When the same concern is raised by a senior male technician, there is a full team conversation. She starts asking: who gets to define what counts as a serious safety concern, and whose professional judgment gets treated as legitimate in this shop?"}],
+  "Diesel and On-Site Power Generation Technology":[{paradigm:"postpositivism",eyebrow:"Diesel Technology — The Data Lens",text:"A diesel tech gets a service call on a generator that failed during a power outage. He connects his diagnostic laptop, pulls the fault codes, checks fuel pressure, coolant temp at shutdown, and battery voltage. Everything points to low oil pressure as the trip cause. He measures the oil level, checks the sender resistance, and compares the readings against spec. The data tells him exactly what happened."},{paradigm:"interpretivism",eyebrow:"Diesel Technology — The Meaning Lens",text:"A tech arrives to service a backup generator at a rural hospital that has been failing to start under load. Before touching the equipment, she asks the facilities manager to walk her through what happened the last three times it failed. She wants to know what the operators heard, what time of day it was, and how the staff responded to each failure. She is trying to understand the full context before she ever pulls a diagnostic tool."}],
+  "Practical Nursing":[{paradigm:"interpretivism",eyebrow:"Practical Nursing — The Meaning Lens",text:"A patient is refusing to take her medications for the third shift in a row. One nurse documents the refusal and moves on. Another nurse pulls up a chair and asks the patient to tell her what is going on. Over twenty minutes the patient explains she is convinced the medication is making her sicker and no one is listening to her concerns. The nurse is not there to argue with the data. She is there to understand what this experience means to this patient."},{paradigm:"critical",eyebrow:"Practical Nursing — The Power Lens",text:"An LPN notices that when she calls a physician with a concern about a patient, she is often put on hold and the order she requests is sometimes denied without explanation. When the same concern is raised by an RN from the same unit, the physician engages longer and is more likely to act. The LPN starts wondering: is this about the clinical information, or is this about the hierarchy of credentials and who gets taken seriously in this system?"}],
+  "Registered Nurse":[{paradigm:"postpositivism",eyebrow:"Registered Nursing — The Data Lens",text:"An RN is monitoring a post-surgical patient. Vital signs every two hours: BP 118/74, HR 82, temp 98.6, SpO2 98%. The patient says they feel terrible and something is not right. The RN checks the chart: all vitals within normal parameters, no documented changes from baseline, wound site clean and dry. She documents the subjective complaint but notes all objective indicators are stable and continues monitoring per protocol."},{paradigm:"interpretivism",eyebrow:"Registered Nursing — The Meaning Lens",text:"The same patient says they feel terrible and something is not right. A different RN sits down and says: tell me what that means to you. The patient talks about how they have felt this way before and it turned out to be a blood clot. The nurse learns the patient has a history of DVT not prominently flagged in the admission notes. She dug deeper because she trusted the patient's lived experience of their own body over the data that said everything was fine."}],
+  "Medical Assisting":[{paradigm:"critical",eyebrow:"Medical Assisting — The Power Lens",text:"A medical assistant at a busy clinic notices that patients without insurance consistently get longer wait times, briefer provider interactions, and are less likely to be offered the full range of follow-up options compared to patients with commercial insurance. She starts asking: who benefits from the way patient flow is structured in this clinic, and what does it cost the patients who are already most vulnerable?"},{paradigm:"postmodern",eyebrow:"Medical Assisting — The Perspectives Lens",text:"A medical assistant calls a patient to confirm their appointment. The patient says they will be there. The MA marks it as confirmed. The patient misses it. When the MA calls to follow up, the patient says they thought the appointment was for a different time and no one explained what it was for. The front desk has one version of what was communicated. The provider has another. The patient has a third. All three are real from inside each person's experience."}],
+  "Pharmacy Technology":[{paradigm:"postpositivism",eyebrow:"Pharmacy Technology — The Data Lens",text:"A pharmacy technician is checking a compound preparation. She weighs each ingredient on the analytical balance and cross-references the formula sheet. One ingredient weighs 0.3mg over the acceptable tolerance. She stops the preparation, documents the deviation, and restarts. The pharmacist asks if it is really that big a deal given the therapeutic range. The tech says the tolerance is the tolerance."},{paradigm:"interpretivism",eyebrow:"Pharmacy Technology — The Meaning Lens",text:"A pharmacy tech notices that an elderly patient picks up the same medication every month but has been picking it up later and later in the refill cycle. Instead of just processing the refill, the tech flags it for the pharmacist. They agree to spend a few extra minutes at the counter this visit to find out what the medication routine actually looks like in the patient's daily life at home."}],
+  "Physical Therapist Assistant":[{paradigm:"postpositivism",eyebrow:"Physical Therapist Assistant — The Data Lens",text:"A PTA is documenting a patient's progress after knee replacement surgery. She measures active range of motion at 87 degrees flexion, notes 3/5 quad strength on MMT, and records a 20-second single leg balance test. She compares these against discharge goals: 110 degrees, 4+/5 strength, 30 seconds. The numbers tell her the patient is not ready for discharge regardless of how the patient feels about it."},{paradigm:"interpretivism",eyebrow:"Physical Therapist Assistant — The Meaning Lens",text:"A patient who scored above discharge criteria on every objective measure refuses to be discharged and says she does not feel ready to be home alone. The PTA sits with her and asks what home feels like right now and what she is afraid of. Over thirty minutes it becomes clear the patient lives alone, her daughter lives two states away, and she has had a fall at home before. The numbers said she was ready. Her lived experience told a different story."}],
+  "Occupational Therapy Assistant":[{paradigm:"interpretivism",eyebrow:"Occupational Therapy Assistant — The Meaning Lens",text:"An OTA is working with a stroke patient on daily living skills. By the occupational profile score, the patient should be able to manage morning self-care independently. But the patient is taking twice as long as expected and expressing frustration. The OTA stops and asks the patient to describe what getting ready in the morning used to look like before the stroke. What she learns changes the entire intervention plan."},{paradigm:"critical",eyebrow:"Occupational Therapy Assistant — The Power Lens",text:"An OTA notices that patients from certain zip codes consistently get fewer therapy sessions authorized by their insurance compared to patients with the same diagnosis from higher-income areas. She raises the pattern with her supervising OT, who acknowledges it but says there is nothing they can do. The OTA starts asking: who decides what level of care is medically necessary, and whose interests does that decision serve?"}],
+  "Respiratory Therapy":[{paradigm:"postpositivism",eyebrow:"Respiratory Therapy — The Data Lens",text:"A respiratory therapist is assessing a patient post-intubation. ABG results: pH 7.38, PaCO2 42, PaO2 96, SpO2 99%. Current vent settings are within therapeutic range. The patient is awake and mouthing that they cannot breathe. The RT documents objective parameters as stable and adjusts the plan based on the measurable data, not the patient's self-report."},{paradigm:"interpretivism",eyebrow:"Respiratory Therapy — The Meaning Lens",text:"The same patient is mouthing that they cannot breathe. A different RT leans in and asks them to describe what it feels like. The patient explains it feels like their throat is closing. The RT recognizes this description, requests a laryngoscopy, and discovers mild subglottic edema not reflected in the objective data. The patient's lived experience of their own body revealed something the numbers had not."}],
+  "Health Information Technology":[{paradigm:"postpositivism",eyebrow:"Health Information Technology — The Data Lens",text:"A health information technician is auditing medical records for coding accuracy. She pulls a sample of 50 records and runs them against the DRG grouper. She finds three records where the principal diagnosis was coded incorrectly, changing the DRG assignment and expected reimbursement. She documents the discrepancy with the specific ICD-10 codes and grouper output."},{paradigm:"postmodern",eyebrow:"Health Information Technology — The Perspectives Lens",text:"Three people review the same patient record. The physician sees clear documentation of the clinical picture. The coder sees ambiguous language that could support two different principal diagnoses. The auditor sees a record that will trigger a payer query. All three are reading the same document and seeing something completely different. There is no single correct interpretation until someone with authority decides which version wins."}],
+  "Medical Coding":[{paradigm:"postpositivism",eyebrow:"Medical Coding — The Data Lens",text:"A medical coder cross-references physician documentation against the ICD-10-CM Official Guidelines and CDI query responses. The principal diagnosis is not explicitly stated in the discharge summary, but the documentation clearly supports sepsis based on clinical indicators and treatment decisions. She assigns the code the guidelines support, not the code the physician stated."},{paradigm:"critical",eyebrow:"Medical Coding — The Power Lens",text:"A coder notices that when she sends a CDI query to certain physicians, she gets detailed collaborative responses. When she sends the same type of query to another group in the same facility, she gets terse one-word answers or no response. She starts asking: who gets to define what counts as adequate documentation, and whose cooperation with the process is being enforced?"}],
+  "Law Enforcement":[{paradigm:"postpositivism",eyebrow:"Law Enforcement — The Data Lens",text:"Officer A responds to a disturbance call and writes her report documenting observable facts: time of arrival, location, subjects present, statements made, physical evidence visible, actions taken, statute cited. She does not document her instinct about what was really happening. Her report contains only what she directly observed and can objectively verify."},{paradigm:"interpretivism",eyebrow:"Law Enforcement — The Meaning Lens",text:"Officer B is interviewing a witness to the same disturbance. Instead of working through a structured question list, he leans back and says: just tell me what happened from the beginning, in your own words, take as long as you need. He is not leading. He is not filling in gaps. He is trying to understand the event the way this witness experienced it, in their own language and on their own terms."}],
+  "Paralegal Studies":[{paradigm:"postpositivism",eyebrow:"Paralegal Studies — The Data Lens",text:"A paralegal reviews a commercial lease agreement for a client dispute. She goes line by line through the document, cross-referencing the definitions section, the termination clause, and the notice requirements. She identifies three provisions where the tenant's actions did not comply with the explicit terms as written and pulls the relevant case law supporting strict interpretation of unambiguous contract language."},{paradigm:"postmodern",eyebrow:"Paralegal Studies — The Perspectives Lens",text:"The same lease agreement is read by the tenant, the landlord, the landlord's attorney, and the tenant's paralegal. All four have a different understanding of what the termination clause means and what the parties intended. The landlord's attorney says the meaning is obvious. The tenant says they were told something completely different when they signed. The paralegal knows there are four different versions of reality in the room, and the judge will have a fifth."}],
+  "Computer Aided Design Drafting Technology":[{paradigm:"postpositivism",eyebrow:"CAD Drafting — The Data Lens",text:"A CAD drafter is reviewing structural drawings before they go to the contractor. She runs a dimension check on every detail and verifies every reference call-out matches an existing detail. She finds a discrepancy: a beam depth shown in section is 2 inches deeper than what is called out in the structural schedule. She flags it as a coordination error with exact drawing numbers and reference data."},{paradigm:"interpretivism",eyebrow:"CAD Drafting — The Meaning Lens",text:"A junior drafter keeps getting the same markup from the engineer: coordinate with architecture. She makes the change every time but keeps getting the same note back. Instead of making the change again, she asks the senior drafter to explain what the engineer is actually trying to communicate. She learns the engineer wants her to understand the design intent so she can catch coordination problems herself."}],
+  "Civil Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Civil Engineering Technology — The Data Lens",text:"A civil engineering technician is conducting compaction testing on a roadway subbase. She runs nuclear density gauge tests at 50-foot intervals and compares them to the proctor curve. Three test locations show density at 91%, below the specified 95%. She marks the locations on the plan and specifies the area needs to be reworked before paving can proceed. The spec is 95. The result is 91."},{paradigm:"critical",eyebrow:"Civil Engineering Technology — The Power Lens",text:"A tech on a highway project notices that the inspection schedule is more rigorous on residential side roads in lower-income neighborhoods than on the commercial corridor where a major contractor is working. She asks her supervisor why. The answer is about project priority and contractor relationships. She starts wondering: who decides which parts of a public infrastructure project get the closest scrutiny, and who benefits from those decisions?"}],
+  "Computerized Machining Technology":[{paradigm:"postpositivism",eyebrow:"CNC Machining — The Data Lens",text:"A machinist pulls a finished part off the CNC and takes it to inspection. She checks every critical dimension against the print: bore diameter 1.2503 against a tolerance of 1.250 +/- 0.0005. Surface finish measured at 32 Ra against a callout of 32 Ra max. Every measurement is within spec. She documents the results and releases the part. The data says it passes."},{paradigm:"interpretivism",eyebrow:"CNC Machining — The Meaning Lens",text:"A new CNC operator keeps producing parts that are in spec but just barely. The supervisor could just reset the offsets and move on. Instead he sits down with the operator and asks him to walk through exactly what he is doing at each step. He discovers the operator learned on a manual machine where you feel the cut and is not trusting the digital readout the way a CNC operator needs to."}],
+  "Energy Systems Mechanical Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Mechanical Engineering Technology — The Data Lens",text:"A technician at a power generation facility is troubleshooting a turbine tripping on high vibration. She pulls the vibration data historian, identifies the frequency signature, and compares it against the baseline spectrum from commissioning. The data shows a first harmonic spike that started seven weeks ago and has been trending up at a predictable rate. The bearing is failing. The data tells the story."},{paradigm:"critical",eyebrow:"Mechanical Engineering Technology — The Power Lens",text:"A mechanical engineering tech notices that safety concerns raised by floor technicians go through four layers of management review before resulting in any action, while the same concern raised by a department manager gets addressed within 24 hours. She starts asking: who has the institutional power to make a safety concern real, and what does it say about this organization that the people closest to the hazard have the least ability to act?"}],
+  "Energy Systems Nuclear Operations Technology":[{paradigm:"postpositivism",eyebrow:"Nuclear Operations — The Data Lens",text:"A nuclear operator is performing a post-maintenance surveillance test on a safety relief valve. The procedure requires the valve to lift at 1100 psi plus or minus 3 percent. The valve lifts at 1087 psi — 1.2 percent below the lower setpoint limit. The operator documents the as-found data, enters the condition report into the corrective action program, and the valve is tagged out of service pending engineering evaluation."},{paradigm:"critical",eyebrow:"Nuclear Operations — The Power Lens",text:"An operator notices that when a senior reactor operator raises a concern about a procedure step during a pre-job brief, the conversation is thorough and the procedure sometimes gets flagged for revision. When a junior operator raises the same type of concern, it is acknowledged briefly and the brief moves on. The junior operator wonders: is the procedure review process genuinely open, or does your rank determine whether your concern gets treated as real?"}],
+  "Industrial Automation Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Industrial Automation — The Data Lens",text:"An automation engineer is analyzing a packaging line running at 87 percent efficiency against a 95 percent target. She pulls the downtime logs, categorizes every stoppage by fault code, and runs a Pareto analysis. Forty-two percent of the downtime traces to a single photoeye on Station 4. She does not need to interview anyone. The data tells her exactly where to focus."},{paradigm:"interpretivism",eyebrow:"Industrial Automation — The Meaning Lens",text:"The same packaging line runs at 87 percent efficiency but downtime logs show scattered fault codes with no clear pattern. Another engineer spends a shift walking the line and talking to operators on each shift. She learns the afternoon crew has developed a workaround for a sensor that goes intermittent when plant temperature rises in the afternoon. The logs never captured it. The operators knew it the whole time."}],
+  "Industrial Cybersecurity Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Industrial Cybersecurity — The Data Lens",text:"A cybersecurity technician receives an intrusion detection alert at 2:47 AM. He pulls the SIEM log, traces the alert to an anomalous authentication attempt on the historian server from an external IP, and cross-references it against the threat intelligence feed. It matches a known scanning tool signature. He documents the event, blocks the IP at the perimeter firewall, and generates the incident report."},{paradigm:"critical",eyebrow:"Industrial Cybersecurity — The Power Lens",text:"A cybersecurity analyst notices that IT monitoring tools have visibility into every system in the plant except the OT network managed by the operations department. When she asks about the gap, she is told that operations has always managed their own systems and does not want IT visibility into their processes. She starts asking: who decided that operational convenience outweighs the security risk of a blind spot, and whose interests does that arrangement protect?"}],
+  "Information Technology Systems":[{paradigm:"postpositivism",eyebrow:"IT Systems — The Data Lens",text:"A help desk technician receives a ticket: user cannot connect to the VPN. He follows the diagnostic protocol: checks the client version, verifies credentials, tests network connectivity, checks firewall logs, and confirms the account is not locked. VPN client logs show a certificate error. He pushes the updated certificate, confirms resolved, and closes the ticket with the root cause documented."},{paradigm:"interpretivism",eyebrow:"IT Systems — The Meaning Lens",text:"The same VPN issue has been reported five times by the same user in three months. Each time it gets resolved and closed. The technician calls the user and asks her to walk through exactly what she does from the moment she opens her laptop. He learns the user always works from a coffee shop on Tuesday mornings and the public WiFi there blocks the VPN protocol. No one had ever asked about her actual working situation before."}],
+  "Interactive Media Design":[{paradigm:"postpositivism",eyebrow:"Interactive Media Design — The Data Lens",text:"A UX designer runs an A/B test on two versions of a landing page. After 5,000 sessions, Version B shows a 23 percent higher conversion rate, a lower bounce rate, and longer average session duration. She recommends Version B. Her recommendation is not based on which one she thinks looks better. It is based on the data."},{paradigm:"postmodern",eyebrow:"Interactive Media Design — The Perspectives Lens",text:"A design team presents a completed brand identity system to the client. The lead designer sees a cohesive modern system that solves the brief. The client's CEO sees something that does not feel like the company he built. The marketing director sees something she could not explain to their existing customers. The millennial intern sees something fresh and overdue. All four people are looking at the same logo and seeing four different realities."}],
+  "Cosmetology":[{paradigm:"interpretivism",eyebrow:"Cosmetology — The Meaning Lens",text:"A client comes in asking for a trim and a few face-framing layers. The stylist does exactly that. When the client sees the result, she bursts into tears. Technically the service was performed correctly. But the stylist realizes she never asked what the client meant by a trim, what the client was hoping to feel like when she left, or what was going on in her life that made this appointment matter today. She did the service. She missed the person."},{paradigm:"critical",eyebrow:"Cosmetology — The Power Lens",text:"A stylist at a salon notices that clients with textured hair are consistently given appointment slots with the least experienced stylists, told the salon cannot guarantee a particular result with their hair type, and charged different rates for the same services. She starts asking: who set up the pricing and booking structure at this salon, what type of client were they imagining when they designed it, and who does that system actually serve?"}],
+  "Barbering":[{paradigm:"interpretivism",eyebrow:"Barbering — The Meaning Lens",text:"A barber has a regular client who comes in every three weeks. This visit the client says: just do the usual. But something is different. He is not making eye contact. He is not talking the way he normally does. The barber does not rush through the cut. He asks how things have been going and takes his time. By the end of the appointment the client has talked about losing his job last month. The barber understood this appointment was not really about a haircut."},{paradigm:"postmodern",eyebrow:"Barbering — The Perspectives Lens",text:"Three barbers look at the same client with a fade that needs work. The first sees a skin fade cut with the wrong guard sequence. The second sees a client with a hair type that requires a different technique. The third sees a client who showed the previous barber a photo but described something different with words. Three professional opinions about the same head of hair, three completely different explanations for what went wrong."}],
+  "Hospitality Management":[{paradigm:"interpretivism",eyebrow:"Hospitality Management — The Meaning Lens",text:"A front desk manager gets a complaint from a guest who says their stay was ruined. The incident report shows no issues. The manager calls the guest and asks them to describe what ruined it. The guest explains they were celebrating a wedding anniversary and no one acknowledged it, even though they had noted it in the reservation. The numbers said the stay was fine. The meaning said something completely different."},{paradigm:"critical",eyebrow:"Hospitality Management — The Power Lens",text:"A hotel supervisor notices that guests who use a third-party booking platform receive different service: more likely to get rooms on lower floors, less likely to receive upgrade offers, and wait longer for maintenance requests. She asks her manager why. The answer is about revenue contribution and commission structures. She starts asking: who designed this service hierarchy, who benefits from it, and what does it cost the guests who do not know they are at the bottom of it?"}],
+  "Early Childhood Care and Education":[{paradigm:"interpretivism",eyebrow:"Early Childhood Education — The Meaning Lens",text:"A four-year-old has been having frequent meltdowns at drop-off for the past two weeks. A teacher stops looking at the behavior data and sits with the child's parent at pickup. Over ten minutes she learns the family moved two weeks ago and the child has been sleeping in a new room and having nightmares. The data told her when and how long. The conversation told her why."},{paradigm:"critical",eyebrow:"Early Childhood Education — The Power Lens",text:"A childcare educator notices that the children from families who volunteer, donate, and sit on the parent board receive more individual attention and are more likely to be flagged for enrichment activities. Children from families who work multiple jobs and rarely show up at events receive competent care but less of the extras. She starts asking: who designed the parent engagement model at this program, and what assumptions does it make about whose involvement counts?"}],
+  "Nuclear Engineering Technology Management":[{paradigm:"postpositivism",eyebrow:"Nuclear Engineering Management — The Data Lens",text:"A nuclear engineering technology manager is reviewing corrective action program trends for the quarter. She pulls the CAP database, runs a Pareto by issue type, and plots trend lines for repeat issues, overdue actions, and adverse trends. She identifies a statistically significant increase in procedure use issues on the overnight shift over the last 90 days. The data tells her where to look and what to investigate."},{paradigm:"critical",eyebrow:"Nuclear Engineering Management — The Power Lens",text:"A nuclear management professional notices that the corrective action program is used aggressively to document issues on shifts led by certain supervisors and used much more sparingly on shifts led by others. He starts asking: who has the institutional authority to define what gets entered into the CAP, who is shielded from accountability by how the process is applied, and what does this pattern say about whose performance is actually being held to the standard?"}],
+  "Surveying and Geomatics Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Surveying and Geomatics — The Data Lens",text:"A surveyor is establishing the boundary of a residential lot in a dispute. She pulls the recorded plat, the county assessor's parcel data, the recorded deed descriptions, and the original subdivision map. She runs a boundary calculation using the control network established from two PLSS monuments. The calculated boundary is 4.3 feet east of the fence that has been there for 40 years. She sets the monuments where the data says the boundary is."},{paradigm:"postmodern",eyebrow:"Surveying and Geomatics — The Perspectives Lens",text:"The same boundary dispute involves the surveyor's legal description, the neighbor's interpretation of the fence line that has existed for four decades, the title company's records, the county assessor's GIS data, and the memory of a retired surveyor who worked the area in the 1980s. All five sources describe the same boundary differently. Which version is real depends on whose documentation a court decides to prioritize."}],
+  "Small Business Technology":[{paradigm:"postpositivism",eyebrow:"Small Business Technology — The Data Lens",text:"A small business consultant is helping a restaurant owner figure out why revenue dropped 18 percent over the last two quarters. She pulls the POS data, analyzes average ticket by day of week and time of day, and compares the menu item sales mix to the prior year. The data shows customer count is flat but average ticket is down 22 percent, concentrated in weekend dinner service. The numbers tell her exactly what changed and when."},{paradigm:"interpretivism",eyebrow:"Small Business Technology — The Meaning Lens",text:"The same restaurant owner wants to know why Yelp reviews shifted from mostly 4s and 5s to mostly 3s and 4s even though the food has not changed. The consultant does not look at the star ratings. She reads every review from the last six months, looking for the language people use to describe their experience. She is trying to understand what the restaurant means to its customers and what has shifted in how that experience is being felt."}],
+  "Agricultural Business and Production Technology":[{paradigm:"postpositivism",eyebrow:"Agricultural Business — The Data Lens",text:"An agricultural business technician is analyzing yield data from a 400-acre wheat operation. She pulls the combine yield maps, cross-references them with the soil sampling results, precipitation records, and input application maps. She identifies a 40-acre zone in the northeast corner that consistently underperforms by 18 bushels per acre. The soil data shows elevated salinity in that zone. She has a data-driven prescription recommendation before she ever talks to the grower."},{paradigm:"interpretivism",eyebrow:"Agricultural Business — The Meaning Lens",text:"An agricultural technician is working with a multi-generational farm family on a transition to precision agriculture technology. The data supports the change and the ROI calculation is clear. But the patriarch of the family is resistant in ways that seem irrational from a purely economic standpoint. The technician stops making the case with spreadsheets and asks the farmer to tell him about how his father farmed this land. What he learns over the next hour changes his entire approach to the conversation."}],
+  "Administrative Technology":[{paradigm:"postpositivism",eyebrow:"Administrative Technology — The Data Lens",text:"An administrative professional is auditing the department's office supply expenses for the fiscal year. She pulls the purchase orders, compares them against the approved budget line items, and calculates the variance by category. She identifies that printer cartridge costs are running 34 percent over budget. She documents the variance with the supporting purchase data and presents it to the department manager with a recommendation."},{paradigm:"interpretivism",eyebrow:"Administrative Technology — The Meaning Lens",text:"A new office manager inherits a team that has been running the same administrative processes for over a decade. She could impose a new system immediately because she has the authority. Instead she spends her first two weeks asking each team member to walk her through their daily workflow and explain why they do things the way they do. She wants to understand what those processes mean to the people who built them before she decides what needs to change."}],
+  "Bookkeeping and Accounting Technology":[{paradigm:"postpositivism",eyebrow:"Bookkeeping and Accounting — The Data Lens",text:"A bookkeeper is reconciling accounts receivable for a small manufacturing company. She compares the aging report to the bank deposits, identifies two invoices outstanding for 91 days with no payment activity, and a third where a partial payment was applied to the wrong invoice. She documents each discrepancy with the specific invoice numbers, amounts, and dates."},{paradigm:"critical",eyebrow:"Bookkeeping and Accounting — The Power Lens",text:"A bookkeeper at a small business notices that the owner processes personal expenses through the business account and has instructed her to code them as business expenses. When she raises a concern, she is told her job is to keep the books, not to ask questions. She starts asking: whose interests does this arrangement serve, what is her professional and legal exposure, and who has the power to define what is acceptable in this organization?"}],
+  "Semiconductor Manufacturing Technology":[{paradigm:"postpositivism",eyebrow:"Semiconductor Manufacturing — The Data Lens",text:"A process technician at a semiconductor fab is investigating a yield excursion on a photolithography step. She pulls the SPC data for the last 72 hours, identifies a 3-sigma shift in CD measurements that started at 11:47 PM on the second shift, and correlates it with a reticle cleaning event at 11:30 PM. She writes the engineering change request with the supporting statistical evidence."},{paradigm:"interpretivism",eyebrow:"Semiconductor Manufacturing — The Meaning Lens",text:"The same yield excursion happened at 11:47 PM but the SPC data shows the shift without showing why. An engineer goes to the second shift team and asks the technicians to walk her through exactly what the reticle cleaning procedure looks like in practice, step by step. She learns that a key step has become ambiguous over time and the second shift team has been interpreting it differently from the first shift team for at least six months."}],
+  "Robotics and Communications Systems Engineering Technology":[{paradigm:"postpositivism",eyebrow:"Robotics and Communications — The Data Lens",text:"A robotics technician is investigating a collaborative robot that keeps faulting at position 47 in the cycle. She pulls the motion log, checks the torque data at the fault position, and compares it against the nominal torque envelope from commissioning. She finds a consistent spike 8 percent above the upper control limit. She checks the tooling: a wear pattern on the gripper fingers is adding unplanned resistance."},{paradigm:"interpretivism",eyebrow:"Robotics and Communications — The Meaning Lens",text:"A collaborative robot system is consistently underperforming even though all diagnostic checks come back normal. An engineer goes to the floor and spends a shift working alongside the operators. She learns that the operators have been unconsciously adjusting their own movements to compensate for what they describe as the robot being unpredictable near the conveyor. The robot's programming does not reflect how humans actually move in that space. The operators had adapted to it. The data had never captured that."}],
+  "START Program":[{paradigm:"interpretivism",eyebrow:"START Program — The Meaning Lens",text:"A student in a vocational preparation program is not completing assignments consistently, even though she participates actively in class and clearly understands the material. Instead of marking the missing work as zeros, the instructor asks her to stay after class and asks her to tell him what her week looks like from the time she wakes up to the time she goes to sleep. What he learns in the next fifteen minutes changes how he thinks about accommodating this student's situation."},{paradigm:"critical",eyebrow:"START Program — The Power Lens",text:"A START program student notices that students who have strong literacy skills and prior work experience get more individual attention and are more often selected for demonstration activities. Students who are still developing basic skills receive less visible engagement. He starts asking: who designed this classroom environment, who thrives in it, and what does it cost the students who do not fit the assumed profile?"}],
+  "Other":[{paradigm:"postpositivism",eyebrow:"Your Field — The Data Lens",text:"In your career field, a problem shows up and the first person to respond immediately goes to the data: measurements, records, checklists, quantifiable evidence. They want to define the problem in objective terms and find a solution that can be tested and verified. They are not interested in feelings or context. They want facts that can be documented and defended. The numbers tell the story."},{paradigm:"interpretivism",eyebrow:"Your Field — The Meaning Lens",text:"In your career field, the same problem is approached by someone else who does not reach for a measurement tool or data report first. Instead they start by asking people questions. They want to understand the lived experience of the situation: what it felt like, what it meant to the people involved, what the context was, and what the human story is behind the numbers."}]
+};
+
+let selectedFieldScenario=null;
+function loadFieldScenario(){
+  const major=document.getElementById('majorSelect').value;
+  if(!major)return;
+  const scenarios=fieldScenarios[major]||fieldScenarios["Other"];
+  selectedFieldScenario=scenarios[Math.floor(Math.random()*scenarios.length)];
+  const card=document.getElementById('fieldScenarioCard');
+  card.classList.add('visible');
+  const eyebrow=document.getElementById('fieldEyebrow');
+  eyebrow.textContent=selectedFieldScenario.eyebrow;
+  const colorMap={postpositivism:'var(--pp)',interpretivism:'var(--int)',critical:'var(--ct)',postmodern:'var(--pm)'};
+  eyebrow.style.color=colorMap[selectedFieldScenario.paradigm]||'var(--orange)';
+  document.getElementById('fieldScenarioText').textContent=selectedFieldScenario.text;
+  ['fq1','fq2','fq3','fq4'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+function validateField(){
+  if(!document.getElementById('majorSelect').value){showNotif('Please select your major first.');return;}
+  if(!selectedFieldScenario){showNotif('Please select your major to load a scenario.');return;}
+  if(!document.getElementById('fq1').value){showNotif('Please select a paradigm for Question 1.');return;}
+  const checks=['fq2','fq3','fq4'];
+  for(const f of checks){
+    const words=document.getElementById(f).value.trim().split(/\s+/).filter(w=>w.length>0).length;
+    if(words<20){showNotif('Each response needs more detail. Aim for at least 20 words per answer.');document.getElementById(f).focus();return;}
+  }
+  goTo(9);
+}
+
+function showNotif(msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),3500);
+}
+
+// ============================================================
+// PDF DOWNLOAD — includes all FTS responses
+// ============================================================
+function downloadPDF(){
+  const name=document.getElementById('studentNameFinal').value.trim()||'Student';
+  const major=document.getElementById('majorSelect').value||'Not selected';
+  const correct=Object.values(quizAnswers).filter((a,i)=>a===shuffledQuizScenarios[i].answer).length;
+  const total=shuffledQuizScenarios.length;
+
+  // Read from page 7 textareas (may have been revised); fall back to FTS inputs
+  const iyw1=document.getElementById('iyw1')?.value||document.getElementById('pp-fts')?.value||'(not completed)';
+  const iyw2=document.getElementById('iyw2')?.value||document.getElementById('int-fts')?.value||'(not completed)';
+  const iyw3=document.getElementById('iyw3')?.value||document.getElementById('ct-fts')?.value||'(not completed)';
+  const iyw4=document.getElementById('iyw4')?.value||document.getElementById('pm-fts')?.value||'(not completed)';
+  const fq1v=document.getElementById('fq1').value;
+  const fq1=fq1v?paradigmNames[fq1v]:'(not answered)';
+  const fq2=document.getElementById('fq2').value||'(not answered)';
+  const fq3=document.getElementById('fq3').value||'(not answered)';
+  const fq4=document.getElementById('fq4').value||'(not answered)';
+  const scenarioText=selectedFieldScenario?selectedFieldScenario.text:'(no scenario loaded)';
+  const scenarioLabel=selectedFieldScenario?selectedFieldScenario.eyebrow:'';
+
+  const recapRows=shuffledQuizScenarios.map((s,i)=>{
+    const chosen=quizAnswers[i];
+    const isC=chosen===s.answer;
+    return`<tr style="background:${isC?'#f0fdf4':'#fef2f2'}">
+      <td style="padding:6px 10px;font-size:11px;color:#555">Scenario ${i+1}</td>
+      <td style="padding:6px 10px;font-size:11px">${isC?'<span style="color:#16a34a">Correct</span>':'<span style="color:#dc2626">Incorrect</span>'}</td>
+      <td style="padding:6px 10px;font-size:11px">${paradigmNames[s.answer]}</td>
+      <td style="padding:6px 10px;font-size:11px;color:#888">${!isC?(paradigmNames[chosen]||'N/A'):''}</td>
+    </tr>`;
+  }).join('');
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>Lens Lab - ${name}</title>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:720px;margin:30px auto;color:#111;font-size:13px;line-height:1.6}
+    h1{font-size:22px;color:#1B2A4A;border-bottom:3px solid #E87722;padding-bottom:8px;margin-bottom:6px}
+    h2{font-size:14px;color:#1B2A4A;margin:22px 0 6px;text-transform:uppercase;letter-spacing:0.04em;border-left:4px solid #E87722;padding-left:10px}
+    h3{font-size:13px;color:#333;margin:14px 0 4px;font-weight:600}
+    .meta{color:#666;font-size:12px;margin-bottom:16px}
+    .score-box{background:#fff8f0;border:2px solid #E87722;border-radius:8px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:20px}
+    .score-big{font-size:32px;font-weight:700;color:#E87722}
+    .answer{background:#f8f9fa;border-left:4px solid #1B2A4A;padding:10px 14px;margin-top:4px;border-radius:0 6px 6px 0;min-height:36px;font-size:12px;white-space:pre-wrap}
+    .starter{background:#fff3e0;border-left:3px solid #E87722;padding:6px 10px;font-size:11px;color:#7c4a00;margin-bottom:2px;border-radius:0 4px 4px 0;font-style:italic}
+    .scenario-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:12px 14px;margin:8px 0;font-size:12px;color:#1e3a8a;line-height:1.6}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th{background:#1B2A4A;color:#fff;padding:7px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.04em}
+    .footer{margin-top:30px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#999;text-align:center}
+    @media print{body{margin:15px}}
+  </style></head><body>
+  <h1>The Lens Lab: Paradigm Activity</h1>
+  <div class="meta">TGE 1150 &mdash; Module 1 &mdash; ${new Date().toLocaleDateString()}</div>
+  <div class="score-box"><div class="score-big">${correct}/${total}</div><div><strong>Quiz Score</strong><br><span style="color:#666">Use this document as your notes for your Panopto video</span></div></div>
+  <p><strong>Name:</strong> ${name} &nbsp;&nbsp; <strong>Program:</strong> ${major}</p>
+
+  <h2>Section 1: Paradigms In Your Own Words</h2>
+  <h3>Postpositivism</h3>
+  <div class="starter">When someone is wearing the Postpositivism lens, they walk into a problem and the first thing they do is...</div>
+  <div class="answer">${iyw1}</div>
+  <h3>Interpretivism</h3>
+  <div class="starter">The difference between a postpositivist and an interpretivist looking at the same problem is that the postpositivist reaches for data while the interpretivist...</div>
+  <div class="answer">${iyw2}</div>
+  <h3>Critical Theory</h3>
+  <div class="starter">A critical theorist does not accept that things are just naturally the way they are. When they see a system or a policy, the first question they ask is...</div>
+  <div class="answer">${iyw3}</div>
+  <h3>Postmodernism</h3>
+  <div class="starter">Postmodernism is different from the other three paradigms because it does not just offer a different way of seeing reality — it argues that...</div>
+  <div class="answer">${iyw4}</div>
+
+  <h2>Section 2: Quiz Results</h2>
+  <table><tr><th>Scenario</th><th>Result</th><th>Correct Answer</th><th>Your Answer (if wrong)</th></tr>${recapRows}</table>
+
+  <h2>Section 3: Field Scenario — ${scenarioLabel}</h2>
+  <div class="scenario-box">${scenarioText}</div>
+  <h3>Which paradigm lens is being used?</h3><div class="answer">${fq1}</div>
+  <h3>Why did you choose that paradigm?</h3><div class="answer">${fq2}</div>
+  <h3>What would a different lens reveal?</h3><div class="answer">${fq3}</div>
+  <h3>How does understanding paradigms help you work with people in your field?</h3><div class="answer">${fq4}</div>
+
+  <div class="footer">TGE 1150 &mdash; Applied Social Sciences in the Workplace &mdash; Idaho State University College of Technology<br>Submit this PDF to Canvas. Use it as your notes for your Panopto video.</div>
+  <script>window.onload=function(){window.print()}<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+buildSteps();
+initPage('pp');
+</script>
+</body>
+</html>
